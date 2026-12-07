@@ -41,3 +41,6 @@ export {
   CountUp, TiltCard, SkillBar, useInView, useScrollY,
   Parallax, TextReveal, StickyStack, ScrollTicker, ScrollSweep,
 } from "./components/Motion";
+export {
+  Stagger, StaggerItem, MagneticButton, PageTransition,
+} from "./components/MotionPrimitives";

@@ -241,29 +241,33 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
 
 /* Reveal: konten SELALU terlihat secara default; animasi hanya lapisan tambahan.
    State "tersembunyi" baru aktif saat <html class="js">, jadi kalau JS mati
-   halaman tetap terbaca penuh (bukan kosong). */
+   halaman tetap terbaca penuh (bukan kosong).
+   ATURAN BARU (Fase 1, `motion`): CSS di sini HANYA memberi state awal
+   tersembunyi — TIDAK ADA `transition` dan TIDAK ADA `filter: blur`.
+   Transisinya digerakkan `motion` (Reveal/TextReveal/StaggerItem di
+   packages/ui), yang menganimasikan inline style dari nilai computed ini
+   ke terlihat. Kalau CSS ikut mentransisikan properti yang sama, animasi
+   jadi ganda/lambat; blur memaksa repaint tiap frame. Kelas `.is-visible`
+   sudah tidak dipakai lagi — jangan ditambah kembali. */
 .reveal { opacity: 1; transform: none; }
-.js .reveal { opacity: 0; transform: translateY(14px); transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out), filter var(--dur-reveal) var(--ease-out); filter: blur(6px); }
-.js .reveal.is-visible { opacity: 1; transform: none; filter: blur(0); }
+.js .reveal { opacity: 0; transform: translateY(14px); }
 
-/* Varian: topeng naik (clip-path) — dipakai untuk judul besar */
-.js .reveal-mask { opacity: 1; clip-path: inset(0 0 100% 0); transform: translateY(18px); transition: clip-path 900ms var(--ease-out), transform 900ms var(--ease-out); }
-.js .reveal-mask.is-visible { clip-path: inset(0 0 -12% 0); transform: none; }
+/* Varian: topeng naik — dulu `clip-path` (bukan transform/opacity), kini
+   didefinisikan ulang sebagai opacity + translateY 18px supaya tetap
+   dalam budget properti (docs/05). */
+.js .reveal-mask { opacity: 0; transform: translateY(18px); }
 
 /* Varian: dari kiri / kanan */
-.js .reveal-left { opacity: 0; transform: translateX(-22px); transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out); }
-.js .reveal-left.is-visible { opacity: 1; transform: none; }
+.js .reveal-left { opacity: 0; transform: translateX(-22px); }
 
 /* Varian: skala masuk */
-.js .reveal-scale { opacity: 0; transform: scale(.965); transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out); }
-.js .reveal-scale.is-visible { opacity: 1; transform: none; }
+.js .reveal-scale { opacity: 0; transform: scale(.965); }
 
-/* Varian: garis tumbuh */
-.js .reveal-line { transform: scaleX(0); transform-origin: left; transition: transform 900ms var(--ease-out); }
-.js .reveal-line.is-visible { transform: scaleX(1); }
+/* Varian: garis tumbuh (transform saja) */
+.js .reveal-line { transform: scaleX(0); transform-origin: left; }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal, .js .reveal-mask, .js .reveal-left, .js .reveal-scale { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+  .js .reveal, .js .reveal-mask, .js .reveal-left, .js .reveal-scale { opacity: 1 !important; transform: none !important; }
   .js .reveal-line { transform: none !important; }
 }
 
@@ -279,9 +283,13 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
   padding-bottom: .16em; margin-bottom: -.16em;
 }
 .word-inner { display: inline-block; }
+/* State awal tersembunyi saja — transisi digerakkan `motion` (TextReveal).
+   Aturan `data-reveal="on"` di bawah adalah jaring pengaman: kalau `motion`
+   entah kenapa tidak menulis inline style, stylesheet sendiri yang
+   menampilkan kata (inline style `motion` tetap menang atas aturan ini
+   selama animasi berjalan). */
 .js .word-inner {
   transform: translateY(115%);
-  transition: transform 760ms var(--ease-out);
   will-change: transform;
 }
 .js .word-mask[data-reveal="on"] .word-inner { transform: translateY(0); }
@@ -367,9 +375,12 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
    langsung tertuju ke satu hal. Memakai :has() supaya tidak perlu state di
    JavaScript sama sekali.
 
-   Blur dipasang di `.svc-card` (anak), BUKAN di pembungkus `Reveal`. Pembungkus
-   itu memakai `filter` untuk animasi masuknya sendiri (`.js .reveal`), jadi
-   menaruh blur di sana akan saling menimpa. */
+   Blur dipasang di `.svc-card` (anak), BUKAN di pembungkus reveal. Dulu
+   pembungkus itu memakai `filter` untuk animasi masuknya sendiri
+   (`.js .reveal`); sejak Fase 1 blur itu dihapus dan animasi masuk
+   digerakkan `motion` lewat inline style, jadi tidak ada lagi yang
+   saling menimpa — tetapi blur tetap di anak supaya hover tidak
+   menggerakkan pembungkus. */
 .svc-grid:has(.svc-card:hover) .svc-card:not(:hover),
 .svc-grid:has(.svc-card:focus-visible) .svc-card:not(:focus-visible) {
   filter: blur(2px) saturate(.75);

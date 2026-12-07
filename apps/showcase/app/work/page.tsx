@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { projects, lab } from "@arufolio/data";
-import { ProjectCard, SectionHeading, Reveal, CountUp } from "@arufolio/ui";
+import { ProjectCard, SectionHeading, Stagger, StaggerItem, CountUp } from "@arufolio/ui";
 
 export const metadata: Metadata = {
   title: "Karya",
@@ -51,13 +51,13 @@ export default function WorkPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((p, i) => (
-          <Reveal key={p.slug} delay={(i % 3) * 70} className="h-full">
+          <StaggerItem key={p.slug} className="h-full">
             <ProjectCard project={p} index={i} />
-          </Reveal>
+          </StaggerItem>
         ))}
-      </div>
+      </Stagger>
     </section>
   );
 }

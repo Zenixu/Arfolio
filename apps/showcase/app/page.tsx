@@ -6,7 +6,7 @@ import {
   CountUp, SpotlightCard, TechStack, ArrowRight, Quote, Star,
   Parallax, TextReveal, ScrollSweep, AruthtaleMark,
   Code, Layers, Shield, Globe, Sparkle, ArrowUpRight, LearningVault,
-  CrossLink, Ouroboros, WorkStage,
+  CrossLink, Ouroboros, WorkStage, MagneticButton, Stagger, StaggerItem,
 } from "@arufolio/ui";
 
 /** Teknologi untuk legenda — diambil dari tag proyek + daftar inti. */
@@ -75,7 +75,9 @@ export default function HomePage() {
 
           <Reveal delay={420}>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Button href="/work" size="lg" withArrow>Lihat karya</Button>
+              <MagneticButton>
+                <Button href="/work" size="lg" withArrow>Lihat karya</Button>
+              </MagneticButton>
               <a
                 href="/contact"
                 className="group inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
@@ -248,9 +250,9 @@ export default function HomePage() {
           </Reveal>
 
           {/* Empat unsur pembentuk nama */}
-          <div className="col-span-12 grid gap-4 sm:grid-cols-2 lg:col-span-7">
+          <Stagger className="col-span-12 grid gap-4 sm:grid-cols-2 lg:col-span-7">
             {philosophy.elements.map((el, i) => (
-              <Reveal key={el.element} delay={i * 80} className="h-full">
+              <StaggerItem key={el.element} className="h-full">
                 <SpotlightCard className="card h-full p-6">
                   <div className="flex items-start justify-between gap-4">
                     <h3 className="h3">{el.element}</h3>
@@ -263,9 +265,9 @@ export default function HomePage() {
                     {el.meaning}
                   </p>
                 </SpotlightCard>
-              </Reveal>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
       </section>
 
@@ -293,11 +295,11 @@ export default function HomePage() {
           title="Yang bisa saya bangun"
           description="Dari landing page sampai sistem kasir yang dipakai tiap hari. Lingkup, waktu, dan hasil disepakati sebelum pekerjaan dimulai."
         />
-        <div className="svc-grid grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="svc-grid grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s, i) => {
             const Icon = SERVICE_ICONS[i % SERVICE_ICONS.length];
             return (
-              <Reveal key={s.slug} delay={i * 55} className="h-full">
+              <StaggerItem key={s.slug} className="h-full">
                 {/* Seluruh kartu adalah tautan ke halaman Kontak — "Diskusikan"
                     bukan lagi teks mati. Target klik jadi satu bidang penuh,
                     bukan hanya tulisan kecil di bawah. */}
@@ -326,10 +328,10 @@ export default function HomePage() {
                     <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
                 </a>
-              </Reveal>
+              </StaggerItem>
             );
           })}
-        </div>
+        </Stagger>
       </section>
 
       {/* ═══════════════════════ LEARNING VAULT ═══════════════════════ */}

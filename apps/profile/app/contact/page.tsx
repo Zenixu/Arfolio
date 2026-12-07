@@ -3,6 +3,7 @@ import { rchibnu } from "@arufolio/data";
 import {
   SectionHeading, Button, Reveal, SpotlightCard, SocialLinks,
   GitHub, Instagram, Mail, WhatsApp, ArrowUpRight, Globe, waLink, waDisplay,
+  Stagger, StaggerItem,
 } from "@arufolio/ui";
 
 export const metadata: Metadata = {
@@ -67,9 +68,9 @@ export default function ContactPage() {
         description="Terbuka untuk kolaborasi, proyek, atau sekadar berdiskusi soal teknologi. Pilih jalur yang paling nyaman."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {links.map((l, i) => (
-          <Reveal key={l.label} delay={i * 70} className="h-full">
+      <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {links.map((l) => (
+          <StaggerItem key={l.label} className="h-full">
             <SpotlightCard
               as="a"
               href={l.href!}
@@ -89,9 +90,9 @@ export default function ContactPage() {
               </p>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{l.note}</p>
             </SpotlightCard>
-          </Reveal>
+          </StaggerItem>
         ))}
-      </div>
+      </Stagger>
 
       <Reveal delay={220}>
         <div className="relative mt-10 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-8 sm:p-10">

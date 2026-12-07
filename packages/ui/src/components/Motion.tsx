@@ -3,7 +3,9 @@
 import {
   Fragment, useEffect, useRef, useState, type ReactNode, type CSSProperties,
 } from "react";
+import { motion, useInView as useMotionInView, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { MOTION_EASE } from "../lib/motion";
 
 /* ------------------------------------------------------------------ *
  * useInView — satu observer sederhana, dipakai ulang banyak komponen.
@@ -275,7 +277,7 @@ export function Parallax({
 }
 
 /* ------------------------------------------------------------------ *
- * TextReveal — judul muncul kata demi kata.
+ * TextReveal — judul muncul kata demi kata. Sekarang di atas `motion`.
  *
  * PELAJARAN PENTING (bug nyata): versi pertama memakai `overflow:hidden`
  * pada pembungkus kata. Kalau animasinya tidak pernah jalan — JS gagal,
@@ -285,6 +287,15 @@ export function Parallax({
  *   2. Ada pengaman waktu: apa pun yang terjadi, teks muncul <= 1,8 dtk.
  * `overflow:clip` + ruang ekstra di bawah supaya ekor huruf (p, y, g)
  * tidak terpotong — penyebab "Proof, not promises" terlihat terpangkas.
+ *
+ * Mekanisme motion-nya sama seperti `Reveal`: tiap kata me-render dengan
+ * `initial={false}` tanpa inline style, jadi SSR HTML tidak mengandung
+ * `opacity:0`; CSS `.js .word-inner` (translateY 115%) adalah state awal,
+ * dan `motion` menganimasikan tiap kata ke y:0 dengan jeda per kata.
+ * Hanya `transform` yang dianimasikan. Atribut `data-reveal` dipertahankan:
+ * CSS `.js .word-mask[data-reveal="on"] .word-inner` tetap ada sebagai
+ * jaring pengaman — kalau `motion` entah kenapa tidak menulis inline
+ * style, stylesheet sendiri yang menampilkan kata.
  * ------------------------------------------------------------------ */
 export function TextReveal({
   text, children, className, delay = 0, stagger = 55, as: Tag = "span",
@@ -294,27 +305,21 @@ export function TextReveal({
   as?: "span" | "h1" | "h2" | "p" | "div";
 }) {
   const ref = useRef<HTMLElement>(null);
-  const [on, setOn] = useState(false);
+  const inView = useMotionInView(ref, {
+    once: true,
+    margin: "0px 0px -4% 0px",
+    amount: 0.1,
+  });
+  const reduce = useReducedMotion();
+  const [timedOut, setTimedOut] = useState(false);
 
+  // Pengaman: kalau observer tak pernah menyala, tetap tampilkan.
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setOn(true); return; }
-
-    let done = false;
-    const reveal = () => { if (!done) { done = true; setOn(true); } };
-
-    const io = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { reveal(); io.disconnect(); } },
-      { threshold: 0.1, rootMargin: "0px 0px -4% 0px" }
-    );
-    io.observe(el);
-
-    // Pengaman: kalau observer tak pernah menyala, tetap tampilkan.
-    const safety = window.setTimeout(reveal, 1800);
-
-    return () => { io.disconnect(); window.clearTimeout(safety); };
+    const safety = window.setTimeout(() => setTimedOut(true), 1800);
+    return () => window.clearTimeout(safety);
   }, []);
+
+  const on = inView || timedOut || reduce === true;
 
   const content = text ?? children;
   const words = typeof content === "string" ? content.split(" ") : null;
@@ -330,9 +335,18 @@ export function TextReveal({
       {words.map((w, i) => (
         <Fragment key={`${w}-${i}`}>
           <span className="word-mask" data-reveal={on ? "on" : "off"}>
-            <span className="word-inner" style={{ transitionDelay: `${delay + i * stagger}ms` }}>
+            <motion.span
+              className="word-inner"
+              initial={false}
+              animate={on ? { y: 0 } : undefined}
+              transition={{
+                duration: reduce ? 0 : 0.6,
+                ease: MOTION_EASE,
+                delay: (delay + i * stagger) / 1000,
+              }}
+            >
               {w}
-            </span>
+            </motion.span>
           </span>
           {/* Spasi ditaruh DI LUAR mask, sebagai simpul teks biasa. Dulu spasi
               ada di dalam `.word-gap` (inline-block selebar .28em), dan browser

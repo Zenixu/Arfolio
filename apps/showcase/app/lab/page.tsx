@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { lab, labGroups } from "@arufolio/data";
-import { LabCard, SectionHeading, Reveal, CountUp, Marquee, TechStack } from "@arufolio/ui";
+import { LabCard, SectionHeading, Stagger, StaggerItem, CountUp, Marquee, TechStack } from "@arufolio/ui";
 
 export const metadata: Metadata = {
   title: "Learning Vault",
@@ -67,13 +67,13 @@ export default function LabPage() {
             <span className="h-px flex-1 bg-[var(--border)]" aria-hidden="true" />
             <span className="mono-label">{String(g.items.length).padStart(2, "0")}</span>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {g.items.map((item, i) => (
-              <Reveal key={item.slug} delay={(i % 3) * 55} className="h-full">
+          <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {g.items.map((item) => (
+              <StaggerItem key={item.slug} className="h-full">
                 <LabCard item={item} />
-              </Reveal>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
       ))}
 
