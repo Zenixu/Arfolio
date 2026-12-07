@@ -1530,6 +1530,51 @@ a.vault-item:hover .vault-item__title { color: var(--accent); }
   .ouroboros__orbit, .ouroboros__face { animation: none; }
 }
 
+/* ═══════════════════════ RASI BINTANG (ConstellationField) ══════════════════
+   12 rasi zodiak, satu halaman: tiap zona scroll (1/12 perjalanan halaman)
+   menyalakan satu rasi di tepi layar, di belakang konten. Garisnya digambar
+   pelan, bintangnya menyala berurutan, dan satu bintang per rasi bersinar
+   (halo + flare + denyut pelan). Tanpa nama — hanya jalurnya.
+   Lapisan fixed di z-0; konten halaman dibungkus relative z-10. */
+.constellation-field {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  display: none;
+}
+@media (min-width: 1024px) { .constellation-field { display: block; } }
+.constellation-field__slot {
+  position: absolute; width: 13rem; height: 13rem;
+}
+.constellation-field__slot.is-left { left: 1.25rem; }
+.constellation-field__slot.is-right { right: 1.25rem; }
+@media (min-width: 1280px) {
+  .constellation-field__slot.is-left { left: 2.5rem; }
+  .constellation-field__slot.is-right { right: 2.5rem; }
+}
+/* Satu rasi: meredup saat zonanya tidak aktif, menyala saat aktif. */
+.constellation { width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity .6s var(--ease-out); }
+.constellation.is-active { opacity: 1; }
+/* Jalur: digambar dari dashoffset penuh ke nol (pathLength=100 di SVG). */
+.constellation__line {
+  fill: none; stroke: rgba(217, 164, 65, 0.5); stroke-width: 1;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+  transition: stroke-dashoffset 1.6s var(--ease-out);
+}
+.constellation.is-active .constellation__line { stroke-dashoffset: 0; }
+/* Bintang: menyala berurutan mengikuti transition-delay inline. */
+.constellation__star { opacity: 0; transition: opacity .5s var(--ease-out); }
+.constellation.is-active .constellation__star { opacity: 1; }
+/* Bintang yang bersinar: muncul terakhir, lalu berdenyut pelan. */
+.constellation__shine { opacity: 0; transition: opacity .6s var(--ease-out) 1s; }
+.constellation.is-active .constellation__shine { opacity: 1; }
+.constellation__pulse { animation: star-pulse 3.6s ease-in-out infinite; }
+@keyframes star-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .constellation { transition: none; }
+  .constellation__line { stroke-dashoffset: 0; transition: none; }
+  .constellation__star, .constellation__shine { opacity: 1; transition: none; }
+  .constellation__pulse { animation: none; }
+}
+
 
 /* ═══════════════════════ PANGGUNG LENGKET (WorkStage) ═══════════════════════
    Kolom kiri MENEMPEL sambil kolom kanan digulir; layar besar berganti gambar

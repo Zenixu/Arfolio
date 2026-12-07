@@ -5,7 +5,7 @@ import {
   SpotlightCard, Marquee, TechStack, CountUp, CertificateDeck, CrossLink,
   GitHub, Instagram, Mail, WhatsApp, Trophy, Briefcase, MapPin, Quote,
   Parallax, TextReveal, RchibnuMark, VideoBanner, SkillGlobe, GitHubHeatmap,
-  MagneticButton,
+  MagneticButton, ConstellationField,
 } from "@arufolio/ui";
 
 /** Warna tiap tahap tema — urutan senja dari gelap ke terang. */
@@ -37,6 +37,11 @@ export default function ProfileHome() {
 
   return (
     <>
+      {/* 12 rasi di tepi layar, di belakang konten — menyala satu-satu
+          mengikuti zona scroll. Konten dibungkus relative z-10 supaya
+          rasi benar-benar di belakang teks. */}
+      <ConstellationField />
+      <div className="relative z-10">
       {/* ═══════════════════════ HERO + KARTU PROFIL ═══════════════════════ */}
       {/* Jarak atas dipisah: di HP 104px terlalu jauh (navbar 66px + padding
           84px), sedangkan di desktop justru pas. HP dapat 3vh, layar lebar
@@ -325,6 +330,7 @@ export default function ProfileHome() {
           </div>
         </Reveal>
       </section>
+      </div>
     </>
   );
 }
