@@ -1,5 +1,5 @@
 "use client";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
 import { MOTION_EASE, REVEAL_DURATION } from "../lib/motion";
@@ -12,26 +12,32 @@ type Variant = "up" | "mask" | "left" | "scale" | "line";
  * API SAMA seperti sebelumnya (props `delay`, `variant`, `as`), jadi semua
  * call site (40 pemakaian di kedua app) tidak berubah.
  *
- * Prinsip keamanan no-JS DIPERTAHANKAN — dan inilah alasan implementasinya
- * terlihat "tidak biasa" dibanding contoh `motion` pada umumnya:
+ * PELAJARAN BUG (7 Des 2026, produksi kosong): implementasi sebelumnya
+ * memakai `initial={false}` + `animate={undefined}` sampai observer
+ * menyala, dengan asumsi `motion` akan menganimasikan dari nilai computed
+ * yang disembunyikan CSS (opacity 0, translateY 14px) ke terlihat.
+ * Di produksi, elemen hero (yang sudah di viewport saat load) TIDAK
+ * PERNAH muncul — sementara `TextReveal` (yang punya pengaman timeout
+ * 1,8 dtk + fallback CSS `data-reveal`) dan `Stagger` (whileInView)
+ * tetap jalan. Karena itu `Reveal` kini meniru pola `TextReveal` yang
+ * terbukti jalan di produksi:
  *
- *   1. State "tersembunyi" berasal dari CSS (`tokens.css`): `.js .reveal`
- *      menyembunyikan konten HANYA saat <html class="js"> — kelas itu
- *      disuntik inline script di <head> layout. Tanpa JS, kelas tidak ada
- *      dan konten terlihat penuh.
- *   2. Komponen ini me-render dengan `initial={false}` dan `animate`
- *      KOSONG sampai elemen masuk viewport. Artinya SSR HTML TIDAK
- *      mengandung inline `opacity:0` — tidak ada konten yang lahir
- *      tersembunyi di HTML. `motion` menganimasikan dari nilai computed
- *      yang sudah disembunyikan CSS (opacity 0, translateY 14px, …) ke
- *      target terlihat. Tidak ada flash hilang-muncul setelah hydration:
- *      sebelum observer menyala, CSS yang menyembunyikan; sesudahnya,
- *      `motion` yang menampilkan.
- *   3. Hanya `transform` + `opacity`. Blur (filter) dari versi lama
- *      DIHAPUS — filter memaksa repaint tiap frame dan itu perbaikan
- *      performa, bukan sekadar selera.
- *   4. `prefers-reduced-motion`: tampil langsung (durasi 0). CSS
- *      `tokens.css` juga memaksa terlihat sebagai jaring pengaman.
+ *   1. State tersembunyi EKSPLISIT sebagai `initial` motion (nilainya
+ *      disamakan dengan CSS `.js .reveal*` di tokens.css), jadi `motion`
+ *      pasti menulis inline style dan tidak bergantung pada pembacaan
+ *      nilai computed.
+ *   2. Pengaman waktu 1,8 dtk: apa pun yang terjadi pada observer,
+ *      elemen tampil — sama seperti `TextReveal`.
+ *   3. Mount gate: sebelum hydration selesai, yang di-render adalah
+ *      `<div>` biasa (tanpa inline style), jadi SSR HTML tetap bersih
+ *      tanpa `opacity:0`. CSS `.js .reveal` tetap menyembunyikan konten
+ *      sebelum hydration, jadi tidak ada flash.
+ *
+ * Prinsip keamanan no-JS DIPERTAHANKAN: tanpa JS, kelas `.js` tidak ada
+ * dan konten terlihat penuh. `prefers-reduced-motion`: tampil langsung
+ * (durasi 0); CSS `tokens.css` juga memaksa terlihat sebagai jaring
+ * pengaman. Hanya `transform` + `opacity`; blur (filter) dari versi
+ * lama DIHAPUS — filter memaksa repaint tiap frame.
  *
  * Varian `mask` dulu memakai `clip-path` (bukan transform/opacity); kini
  * didefinisikan ulang sebagai opacity + translateY 18px supaya tetap
@@ -46,6 +52,18 @@ const TARGETS: Record<
   left: { opacity: 1, x: 0 },
   scale: { opacity: 1, scale: 1 },
   line: { scaleX: 1 },
+};
+
+/** State awal tersembunyi — HARUS sama dengan `.js .reveal*` di tokens.css. */
+const HIDDEN: Record<
+  Variant,
+  { opacity?: number; x?: number; y?: number; scale?: number; scaleX?: number }
+> = {
+  up: { opacity: 0, y: 14 },
+  mask: { opacity: 0, y: 18 },
+  left: { opacity: 0, x: -22 },
+  scale: { opacity: 0, scale: 0.965 },
+  line: { scaleX: 0 },
 };
 
 const MOTION_TAG = {
@@ -68,17 +86,41 @@ export function Reveal({
     amount: 0.12,
   });
   const reduce = useReducedMotion();
-  const show = inView || reduce === true;
+  const [mounted, setMounted] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
 
-  const Component = MOTION_TAG[Tag];
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Pengaman: kalau observer tak pernah menyala, tetap tampilkan.
+  // (Pola yang sama dengan TextReveal — terbukti jalan di produksi.)
+  useEffect(() => {
+    const safety = window.setTimeout(() => setTimedOut(true), 1800);
+    return () => window.clearTimeout(safety);
+  }, []);
+
+  const show = inView || timedOut || reduce === true;
   const variantClass = variant === "up" ? "reveal" : `reveal-${variant}`;
+  const Component = MOTION_TAG[Tag];
+
+  // Sebelum hydration: div biasa, tanpa inline style — SSR HTML bersih.
+  // ref TETAP dipasang di sini: kalau ref.current null, useInView akan
+  // memanggil observe({}) di setiap commit dan memicu render tanpa henti.
+  if (!mounted) {
+    return (
+      <div ref={ref as never} className={cn(variantClass, className)}>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <Component
       ref={ref as never}
       className={cn(variantClass, className)}
-      initial={false}
-      animate={show ? TARGETS[variant] : undefined}
+      initial={HIDDEN[variant]}
+      animate={show ? TARGETS[variant] : HIDDEN[variant]}
       transition={{
         duration: reduce ? 0 : REVEAL_DURATION,
         ease: MOTION_EASE,

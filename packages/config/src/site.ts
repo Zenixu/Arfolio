@@ -13,7 +13,7 @@ export const sites = {
   showcase: {
     name: "aruthtale",
     url: "https://aruthtales.my.id",
-    title: "Aruthtale — Studio Web & Fullstack Developer Cianjur",
+    title: "Aruthtale | Studio Web & Fullstack Developer Cianjur",
     shortTitle: "Aruthtale",
     description:
       "Jasa pembuatan website, web app, POS, dan SaaS dari Cianjur. Dikerjakan sendiri, dari sketsa sampai deploy.",
@@ -36,7 +36,7 @@ export const sites = {
   profile: {
     name: "Rchibnu",
     url: "https://rchibnu.aruthtales.my.id",
-    title: "Rchibnu — Fullstack Developer Cianjur",
+    title: "Rchibnu | Fullstack Developer Cianjur",
     shortTitle: "Rchibnu",
     description:
       "Ibnu Hambal Al Bantani Rch (Rchibnu) — Fullstack Developer dari Cianjur. Membangun aplikasi web yang fungsional, interaktif, dan berpusat pada pengguna.",

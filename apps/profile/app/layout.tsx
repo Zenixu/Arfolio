@@ -27,7 +27,7 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(sites.profile.url),
-  title: { default: sites.profile.title, template: "%s — Rchibnu" },
+  title: { default: sites.profile.title, template: "%s | Rchibnu" },
   description: sites.profile.description,
   keywords: [...sites.profile.keywords],
   applicationName: sites.profile.shortTitle,

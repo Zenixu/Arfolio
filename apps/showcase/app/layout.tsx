@@ -26,7 +26,7 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(sites.showcase.url),
-  title: { default: sites.showcase.title, template: "%s — Aruthtale" },
+  title: { default: sites.showcase.title, template: "%s | Aruthtale" },
   description: sites.showcase.description,
   keywords: [...sites.showcase.keywords],
   applicationName: sites.showcase.shortTitle,
