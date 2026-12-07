@@ -5,7 +5,7 @@ import {
   SpotlightCard, Marquee, TechStack, CountUp, CertificateDeck, CrossLink,
   GitHub, Instagram, Mail, WhatsApp, Trophy, Briefcase, MapPin, Quote,
   Parallax, TextReveal, RchibnuMark, VideoBanner, SkillGlobe, GitHubHeatmap,
-  MagneticButton, Stagger, StaggerItem,
+  MagneticButton,
 } from "@arufolio/ui";
 
 /** Warna tiap tahap tema — urutan senja dari gelap ke terang. */
@@ -236,7 +236,6 @@ export default function ProfileHome() {
       <section className="section container">
         <SectionHeading
           index="02"
-          eyebrow="Tema"
           title={<>Kenapa <span className="afterglow-gradient">{theme.name}</span>?</>}
           description={theme.summary}
         />
@@ -272,27 +271,6 @@ export default function ProfileHome() {
                 </div>
               </div>
             </Reveal>
-
-            <Stagger className="grid gap-3 sm:grid-cols-2">
-              {theme.elements.map((el, i) => (
-                <StaggerItem key={el.name} className="h-full">
-                  <div className="card group h-full p-5 transition-colors duration-300 hover:border-[var(--border-strong)]">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="inline-flex items-center gap-2.5 text-[0.9375rem] font-medium">
-                        <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-125"
-                          style={{ background: THEME_COLORS[el.name] ?? "var(--accent)" }}
-                          aria-hidden="true"
-                        />
-                        {el.name}
-                      </p>
-                      <span className="index-num">{String(i + 1).padStart(2, "0")}</span>
-                    </div>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">{el.meaning}</p>
-                  </div>
-                </StaggerItem>
-              ))}
-            </Stagger>
           </div>
         </div>
       </section>
