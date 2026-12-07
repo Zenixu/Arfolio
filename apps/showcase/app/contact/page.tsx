@@ -3,6 +3,7 @@ import { aruthtale } from "@arufolio/data";
 import {
   SectionHeading, Button, Reveal, SpotlightCard, SocialLinks,
   GitHub, Instagram, Mail, WhatsApp, ArrowUpRight, Globe, waLink, waDisplay,
+  Stagger, StaggerItem,
 } from "@arufolio/ui";
 
 export const metadata: Metadata = {
@@ -65,9 +66,9 @@ export default function ContactPage() {
         description="Terbuka untuk proyek freelance, kolaborasi, atau peluang kerja. Pilih jalur yang paling nyaman untukmu."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {links.map((l, i) => (
-          <Reveal key={l.label} delay={i * 70} className="h-full">
+      <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {links.map((l) => (
+          <StaggerItem key={l.label} className="h-full">
             <SpotlightCard as="a" href={l.href!} target="_blank" rel="noreferrer" className="card group flex h-full flex-col p-6 hover:-translate-y-1 hover:border-[var(--border-strong)]">
               <div className="flex items-start justify-between gap-4">
                 <span className="grid h-11 w-11 place-items-center rounded-full border border-[var(--border)] text-[var(--text-muted)] transition-colors duration-300 group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]">
@@ -81,9 +82,9 @@ export default function ContactPage() {
               </p>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{l.note}</p>
             </SpotlightCard>
-          </Reveal>
+          </StaggerItem>
         ))}
-      </div>
+      </Stagger>
 
       {/* Panel penutup */}
       <Reveal delay={220}>

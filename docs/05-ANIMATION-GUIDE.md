@@ -2,6 +2,34 @@
 
 > Prinsip: **tipis, cepat, bermakna.** Animasi memperkuat hierarki & memberi rasa hidup — bukan menghibur diri sendiri.
 
+## 0. Status implementasi (Fase 1 — Motion, 2026-12-07)
+
+`motion` 15.0.1 terpasang sebagai dependency `packages/ui` (dipakai kedua
+situs). Primitif berbasis `motion` tinggal di `packages/ui`:
+
+| Primitif | File | Dipakai untuk |
+|---|---|---|
+| `Reveal` | `components/Reveal.tsx` | Reveal sekali saat masuk viewport (varian up/mask/left/scale/line, API sama seperti versi lama) |
+| `TextReveal` | `components/Motion.tsx` | Judul muncul kata demi kata, pengaman 1,8 dtk |
+| `Stagger` + `StaggerItem` | `components/MotionPrimitives.tsx` | Grid muncul berurutan (`staggerChildren` 70ms, viewport once, margin -80px) |
+| `MagneticButton` | `components/MotionPrimitives.tsx` | CTA utama hero saja (transform saja, maks 10px, mati di sentuh/reduced-motion) |
+| `PageTransition` | `components/MotionPrimitives.tsx` | Transisi antar-halaman via `app/template.tsx` tiap app (fade + slide 8px, 250ms) |
+
+Yang TIDAK berubah: budget di bawah, dan pola keamanan no-JS (state
+tersembunyi hanya lewat kelas `.js` dari inline script di `<head>`,
+SSR HTML tidak mengandung inline `opacity:0`). Dua perubahan dari versi
+lama: (1) blur (`filter`) pada reveal DIHAPUS — filter memaksa repaint
+tiap frame; (2) varian `mask` tidak lagi memakai `clip-path`, melainkan
+opacity + translateY 18px supaya tetap transform/opacity saja.
+`StaggerItem` hanya boleh jadi anak langsung `Stagger` (di luar itu tidak
+ada yang mengubah variannya ke terlihat). Yang masih CSS + Intersection-
+Observer dan sengaja tidak dirombak: `CountUp`, `Marquee`, `Parallax`,
+`SpotlightCard`, `TiltCard`, `ScrollProgress`, `CursorDot`, `StickyStack`,
+`ScrollSweep`. Three.js BELUM dipakai — itu Fase 2.
+
+Biaya terukur (build 2026-12-07, First Load JS): `/` showcase 120 → 162 kB
+(+42 kB), `/` profile 121 → 162 kB (+41 kB), shared tetap 103 kB.
+
 ## 1. Aturan Dasar (Motion Budget)
 
 - **Durasi:** micro `120–180ms`, transisi `200–300ms`, reveal `400–600ms`. Tidak ada yang > 800ms.
@@ -17,29 +45,40 @@
 | # | Nama | Di mana | Detail |
 |---|---|---|---|
 | A1 | **Fade-up reveal** | Section, kartu | opacity 0→1 + translateY 16px→0, stagger 60ms |
-| A2 | **Staggered list** | Grid proyek, sertifikat | Muncul berurutan saat masuk viewport |
+| A2 | **Staggered list** | Grid proyek, sertifikat | Muncul berurutan saat masuk viewport — terpasang (`Stagger`/`StaggerItem`) |
 | A3 | **Hover lift** | ProjectCard | translateY -4px + border aksen + shadow |
 | A4 | **Marquee** | Baris skill/logo | Loop horizontal mulus, pause saat hover |
-| A5 | **Magnetic button** | CTA utama | Tombol sedikit mengikuti kursor |
-| A6 | **Text mask reveal** | Headline hero | Teks muncul dari balik mask (clip) |
+| A5 | **Magnetic button** | CTA utama | Tombol sedikit mengikuti kursor — terpasang (`MagneticButton`, hero saja) |
+| A6 | **Text mask reveal** | Headline hero | Teks muncul dari balik mask (opacity + translateY; tanpa clip-path sejak Fase 1) |
 | A7 | **Blur-in image** | Thumbnail proyek | placeholder blur → tajam saat load |
 | A8 | **Underline sweep** | Link nav | Garis bawah menyapu dari kiri |
 | A9 | **Number count-up** | Statistik (commit, proyek) | Angka naik saat terlihat |
 | A10 | **Cursor glow** | Latar hero | Gradien aksen mengikuti kursor (halus) |
-| A11 | **Page transition** | Antar halaman | Fade + slide 8px, 250ms |
+| A11 | **Page transition** | Antar halaman | Fade + slide 8px, 250ms — terpasang (`PageTransition` via `template.tsx`) |
 | A12 | **Scroll progress** | Atas halaman | Garis tipis progres scroll |
 
 > Mulai dari **A1–A5 + A11** (MVP). Sisanya masuk V1. Jangan pakai semuanya sekaligus.
 
-## 3. Implementasi Teknis
+## 3. Implementasi Teknis (status Fase 1)
 
 - **CSS-first** untuk micro-interaction (hover, underline) — `transition`, `@keyframes`.
-- **IntersectionObserver** untuk reveal (atau `motion`/Framer Motion `whileInView`).
-- **`motion` (Framer Motion)** untuk stagger, page transition, layout animation.
+- **`motion` 15.0.1** untuk reveal, stagger, magnetic button, page transition.
+  Primitifnya di `packages/ui` (`Reveal`, `TextReveal`, `Stagger`/
+  `StaggerItem`, `MagneticButton`, `PageTransition`).
+- **JANGAN meniru contoh `initial={{ opacity: 0 }}` di bawah ini** — contoh
+  itu pola umum `motion`, tapi di repo ini DILARANG: ia menulis inline
+  `opacity:0` ke SSR HTML dan merusak jaminan no-JS. Pola repo ini:
+  state tersembunyi dari CSS `.js .reveal` (tokens.css), komponen
+  me-render `initial={false}` tanpa inline style, lalu `motion`
+  menganimasikan dari nilai computed ke terlihat. Lihat komentar di
+  `packages/ui/src/components/Reveal.tsx`.
 - **`lenis`** (opsional) untuk smooth scroll halus — jangan berlebihan.
-- **View Transitions API** (opsional) untuk page transition native.
+  Saat ini TIDAK dipakai (tidak ada scroll-jacking).
+- **View Transitions API** (opsional) untuk page transition native —
+  tidak dipakai; transisi halaman memakai `AnimatePresence` + `template.tsx`.
 
-Contoh reveal:
+Contoh reveal (pola UMUM — jangan disalin mentah ke repo ini, lihat
+peringatan di atas):
 ```tsx
 <motion.div
   initial={{ opacity: 0, y: 16 }}

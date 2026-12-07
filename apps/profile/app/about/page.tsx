@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { rchibnu } from "@arufolio/data";
 import {
   SectionHeading, Reveal, Tag, SpotlightCard, Briefcase, MapPin,
+  Stagger, StaggerItem,
 } from "@arufolio/ui";
 
 export const metadata: Metadata = {
@@ -110,9 +111,9 @@ export default function AboutPage() {
           title="Yang saya kuasai"
           description={`${skills.groups.reduce((n, g) => n + g.items.length, 0)} teknologi, konsep, dan tools.`}
         />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {skills.groups.map((g, i) => (
-            <Reveal key={g.name} delay={i * 45} className="h-full">
+            <StaggerItem key={g.name} className="h-full">
               <SpotlightCard className="card h-full p-6">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="mono-label">{g.name}</h3>
@@ -122,9 +123,9 @@ export default function AboutPage() {
                   {g.items.map((s) => <Tag key={s}>{s}</Tag>)}
                 </div>
               </SpotlightCard>
-            </Reveal>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </section>
     </>
   );

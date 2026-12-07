@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { certificates, courses, awards } from "@arufolio/data";
-import { SectionHeading, CertificateCard, Reveal, CountUp } from "@arufolio/ui";
+import { SectionHeading, CertificateCard, Stagger, StaggerItem, CountUp } from "@arufolio/ui";
 
 export const metadata: Metadata = {
   title: "Sertifikat",
@@ -49,13 +49,13 @@ export default function CertificatesPage() {
             <span className="h-px flex-1 bg-[var(--border)]" aria-hidden="true" />
             <span className="mono-label">{String(awards.length).padStart(2, "0")}</span>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {awards.map((c, i) => (
-              <Reveal key={c.id} delay={(i % 3) * 60} className="h-full">
+          <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {awards.map((c) => (
+              <StaggerItem key={c.id} className="h-full">
                 <CertificateCard cert={c} />
-              </Reveal>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
       )}
 
@@ -66,13 +66,13 @@ export default function CertificatesPage() {
           <span className="h-px flex-1 bg-[var(--border)]" aria-hidden="true" />
           <span className="mono-label">{String(courses.length).padStart(2, "0")}</span>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((c, i) => (
-            <Reveal key={c.id} delay={(i % 3) * 60} className="h-full">
+        <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {courses.map((c) => (
+            <StaggerItem key={c.id} className="h-full">
               <CertificateCard cert={c} />
-            </Reveal>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </div>
     </section>
   );

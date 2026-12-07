@@ -5,6 +5,7 @@ import {
   SpotlightCard, Marquee, TechStack, CountUp, CertificateDeck, CrossLink,
   GitHub, Instagram, Mail, WhatsApp, Trophy, Briefcase, MapPin, Quote,
   Parallax, TextReveal, RchibnuMark, VideoBanner, SkillGlobe, GitHubHeatmap,
+  MagneticButton, Stagger, StaggerItem,
 } from "@arufolio/ui";
 
 /** Warna tiap tahap tema — urutan senja dari gelap ke terang. */
@@ -95,7 +96,9 @@ export default function ProfileHome() {
 
             <Reveal delay={420}>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button href="/certificates" size="lg" withArrow>Lihat Sertifikat</Button>
+                <MagneticButton>
+                  <Button href="/certificates" size="lg" withArrow>Lihat Sertifikat</Button>
+                </MagneticButton>
               </div>
             </Reveal>
 
@@ -270,9 +273,9 @@ export default function ProfileHome() {
               </div>
             </Reveal>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <Stagger className="grid gap-3 sm:grid-cols-2">
               {theme.elements.map((el, i) => (
-                <Reveal key={el.name} delay={i * 55} className="h-full">
+                <StaggerItem key={el.name} className="h-full">
                   <div className="card group h-full p-5 transition-colors duration-300 hover:border-[var(--border-strong)]">
                     <div className="flex items-center justify-between gap-3">
                       <p className="inline-flex items-center gap-2.5 text-[0.9375rem] font-medium">
@@ -287,9 +290,9 @@ export default function ProfileHome() {
                     </div>
                     <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">{el.meaning}</p>
                   </div>
-                </Reveal>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </div>
         </div>
       </section>

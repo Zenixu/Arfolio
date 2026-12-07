@@ -15,14 +15,15 @@
     "react": "^19.0.0"
   },
   "dependencies": {
+    "@arufolio/data": "workspace:*",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^2.6.0",
-    "@arufolio/data": "workspace:*"
+    "motion": "15.0.1",
+    "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
-    "react": "^19.0.0",
+    "@types/node": "^22.10.5",
     "@types/react": "^19.0.2",
-    "typescript": "^5.7.2",
-    "@types/node": "^22.10.5"
+    "react": "^19.0.0",
+    "typescript": "^5.7.2"
   }
 }

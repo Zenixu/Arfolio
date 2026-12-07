@@ -9,7 +9,7 @@
 | Framework | **Next.js 15 (App Router)** | SSG/ISR, SEO, image, satu framework untuk 2 situs |
 | Bahasa | **TypeScript** | Aman, DX baik |
 | Styling | **Tailwind CSS v4** + CSS variables | Cepat, konsisten dengan design token |
-| Animasi | **motion** (Framer Motion) + CSS | Lihat `05-ANIMATION-GUIDE.md` |
+| Animasi | **motion 15.0.1** (penerus Framer Motion) + CSS | Lihat `05-ANIMATION-GUIDE.md` |
 | Konten | **MDX** (case study) + JSON (data) | Fleksibel, tetap versioned di repo |
 | Monorepo | **pnpm workspaces** (+ Turborepo opsional) | Berbagi `ui` & `data` |
 | Hosting | **Vercel** (2 project) | Deploy otomatis, gratis SSL |
