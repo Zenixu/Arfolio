@@ -53,53 +53,69 @@ export default function HomePage() {
             paling khas "situs buatan model", dan warnanya tidak mungkin
             disamakan dengan navy + kuningan. Dibuang, bukan ditambahi. */}
         <div className="container relative">
-          {/* Judul utama: nama, lalu satu kalimat yang menyebut siapa & di mana.
-              Versi lama ("aruthtale — not words.") adalah aforisme yang tidak
-              bisa diperiksa; pembaca tidak dapat apa-apa darinya. */}
-          <h1 className="display max-w-[18ch] text-balance">
-            <TextReveal text="aruthtale" delay={80} />
-            {/* Dulu baris ini <span> biasa tanpa animasi, jadi ia muncul
-                SENDIRIAN sebelum kata "aruthtale" selesai naik — halaman
-                terlihat setengah jadi selama ~1 detik. Sekarang ikut
-                mekanisme mask yang sama, dengan jeda sesudah kata pertama. */}
-            <TextReveal text="Aruthtales Studio" className="hero-place" delay={170} />
-          </h1>
+          {/* Hero dua kolom (desktop): teks di kiri, Ouroboros di kanan —
+              cincin mengisi ruang kanan yang sebelumnya kosong. Di HP
+              menumpuk: teks dulu, cincin di bawahnya, lalu ledger. */}
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-16">
+            <div>
+            {/* Judul utama: nama, lalu satu kalimat yang menyebut siapa & di mana.
+                Versi lama ("aruthtale — not words.") adalah aforisme yang tidak
+                bisa diperiksa; pembaca tidak dapat apa-apa darinya. */}
+            <h1 className="display max-w-[18ch] text-balance">
+              <TextReveal text="aruthtale" delay={80} />
+              {/* Dulu baris ini <span> biasa tanpa animasi, jadi ia muncul
+                  SENDIRIAN sebelum kata "aruthtale" selesai naik — halaman
+                  terlihat setengah jadi selama ~1 detik. Sekarang ikut
+                  mekanisme mask yang sama, dengan jeda sesudah kata pertama. */}
+              <TextReveal text="Aruthtales Studio" className="hero-place" delay={170} />
+            </h1>
 
-          <Reveal delay={320}>
-            <p className="lede mt-7">
-              Aplikasi kasir, katalog produk, dan dashboard internal. Dari sketsa
-              sampai deploy, dikerjakan sendiri. Tujuh proyek sudah selesai dan
-              bisa diperiksa satu per satu di halaman Karya.
-            </p>
-          </Reveal>
+            <Reveal delay={320}>
+              <p className="lede mt-7">
+                Aplikasi kasir, katalog produk, dan dashboard internal. Dari sketsa
+                sampai deploy, dikerjakan sendiri. Tujuh proyek sudah selesai dan
+                bisa diperiksa satu per satu di halaman Karya.
+              </p>
+            </Reveal>
 
-          <Reveal delay={420}>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <MagneticButton>
-                <Button href="/work" size="lg" withArrow>Lihat karya</Button>
-              </MagneticButton>
-              <a
-                href="/contact"
-                className="group inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
-              >
-                Mulai percakapan
-                <ArrowUpRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
+            <Reveal delay={420}>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <MagneticButton>
+                  <Button href="/work" size="lg" withArrow>Lihat karya</Button>
+                </MagneticButton>
+                <a
+                  href="/contact"
+                  className="group inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+                >
+                  Mulai percakapan
+                  <ArrowUpRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </div>
+            </Reveal>
+
+            {/* "Kenal Saya" — sengaja dibuat lebih spesial daripada tombol ghost:
+                kartu lintas-situs dengan lambang, keterangan, dan garis aksen yang
+                menyala saat hover. Ini jalur utama menuju profil personal. */}
+            <Reveal delay={480}>
+              <CrossLink
+                href="https://rchibnu.aruthtales.my.id"
+                site="profile"
+                label="Kenal Saya"
+                sub="Perjalanan, keahlian, dan sertifikat."
+                className="mt-6"
+              />
+            </Reveal>
             </div>
-          </Reveal>
 
-          {/* "Kenal Saya" — sengaja dibuat lebih spesial daripada tombol ghost:
-              kartu lintas-situs dengan lambang, keterangan, dan garis aksen yang
-              menyala saat hover. Ini jalur utama menuju profil personal. */}
-          <Reveal delay={480}>
-            <CrossLink
-              href="https://rchibnu.aruthtales.my.id"
-              site="profile"
-              label="Kenal Saya"
-              sub="Perjalanan, keahlian, dan sertifikat."
-              className="mt-6"
-            />
-          </Reveal>
+            {/* Ouroboros di kanan hero — jangkar visual yang mengisi ruang
+                kanan; di HP tampil di bawah teks. Cincinnya satu-satunya
+                pita bergerak di halaman, sesuai keputusan sebelumnya. */}
+            <Reveal delay={200}>
+              <div className="flex justify-center lg:justify-end">
+                <Ouroboros items={OUROBOROS_CORE} size={22} />
+              </div>
+            </Reveal>
+          </div>
 
           {/* ── Buku besar (ledger) ──
               Dulu blok ini adalah 4 angka raksasa berjajar — pola template
@@ -152,22 +168,13 @@ export default function HomePage() {
           </Reveal>
         </div>
 
-        {/* ── Ouroboros + legenda ──
-            Tech stack sebagai SATU cincin berputar tanpa ujung (10 logo
-            terkuat), dengan inti lambang aruthtale. Nama teknologi muncul
-            saat wajahnya disorot. Karena nama tidak ikut berputar, ke-18
-            nama tetap tersedia di legenda statis di sebelahnya — jadi tidak
-            ada informasi yang hilang. Ini juga menyisakan SATU pita bergerak
-            di halaman (cincin ini), sesuai keputusan sebelumnya. */}
+        {/* ── Legenda stack ──
+            Ke-18 nama teknologi tetap tersedia di sini sebagai daftar
+            statis — cincin Ouroboros-nya sendiri sudah pindah ke kanan
+            hero di atas, jadi nama tidak ikut berputar dan tidak ada
+            informasi yang hilang. */}
         <div className="container relative mt-14 border-t border-[var(--border)] pt-10">
-          <div className="grid items-center gap-10 lg:grid-cols-[auto_1fr] lg:gap-16">
-            <Reveal>
-              <div className="flex justify-center lg:justify-start">
-                <Ouroboros items={OUROBOROS_CORE} size={22} />
-              </div>
-            </Reveal>
-
-            <Reveal delay={120}>
+          <Reveal delay={120}>
               <div>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                   <span className="mono-label">Stack · {MARQUEE.length} alat</span>
@@ -188,8 +195,7 @@ export default function HomePage() {
                   ))}
                 </ul>
               </div>
-            </Reveal>
-          </div>
+          </Reveal>
         </div>
       </section>
 
