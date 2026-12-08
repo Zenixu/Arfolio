@@ -321,11 +321,14 @@ export function Parallax({
  * style, stylesheet sendiri yang menampilkan kata.
  * ------------------------------------------------------------------ */
 export function TextReveal({
-  text, children, className, delay = 0, stagger = 55, as: Tag = "span",
+  text, children, className, delay = 0, stagger = 55, as: Tag = "span", eager = false,
 }: {
   text?: string; children?: ReactNode; className?: string;
   delay?: number; stagger?: number;
   as?: "span" | "h1" | "h2" | "p" | "div";
+  /** Judul hero (kandidat LCP): animasi CSS murni mulai paint pertama,
+      tidak menunggu hidrasi JS. */
+  eager?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   const inView = useMotionInView(ref, {
@@ -342,7 +345,7 @@ export function TextReveal({
     return () => window.clearTimeout(safety);
   }, []);
 
-  const on = inView || timedOut || reduce === true;
+  const on = eager || inView || timedOut || reduce === true;
 
   const content = text ?? children;
   const words = typeof content === "string" ? content.split(" ") : null;
@@ -357,9 +360,14 @@ export function TextReveal({
     <Component ref={ref as React.Ref<never>} className={className}>
       {words.map((w, i) => (
         <Fragment key={`${w}-${i}`}>
-          <span className="word-mask" data-reveal={on ? "on" : "off"}>
+          <span
+            className="word-mask"
+            data-reveal={on ? "on" : "off"}
+            data-eager={eager || undefined}
+          >
             <motion.span
               className="word-inner"
+              style={eager ? { animationDelay: `${(delay + i * stagger) / 1000}s` } : undefined}
               initial={false}
               animate={on ? { y: 0 } : undefined}
               transition={{

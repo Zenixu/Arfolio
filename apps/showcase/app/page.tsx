@@ -68,12 +68,12 @@ export default function HomePage() {
                 Versi lama ("aruthtale — not words.") adalah aforisme yang tidak
                 bisa diperiksa; pembaca tidak dapat apa-apa darinya. */}
             <h1 className="display max-w-[18ch] text-balance">
-              <TextReveal text="aruthtale" delay={80} />
+              <TextReveal text="aruthtale" delay={60} eager />
               {/* Dulu baris ini <span> biasa tanpa animasi, jadi ia muncul
                   SENDIRIAN sebelum kata "aruthtale" selesai naik — halaman
                   terlihat setengah jadi selama ~1 detik. Sekarang ikut
                   mekanisme mask yang sama, dengan jeda sesudah kata pertama. */}
-              <TextReveal text="Aruthtales Studio" className="hero-place" delay={170} />
+              <TextReveal text="Aruthtales Studio" className="hero-place" delay={160} eager />
             </h1>
 
             <Reveal delay={320}>
@@ -192,7 +192,7 @@ export default function HomePage() {
                 <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-3">
                   {MARQUEE.map((t, i) => (
                     <li key={t} className="inline-flex items-center gap-2.5">
-                      <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)] opacity-60">
+                      <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <TechStack items={[t]} size={16} />

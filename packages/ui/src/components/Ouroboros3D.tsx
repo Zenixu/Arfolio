@@ -57,11 +57,36 @@ export function Ouroboros3D({
 
     let disposed = false;
     let cleanup: (() => void) | null = null;
-    // Hero di atas lipatan: muat setelah paint pertama supaya tidak
-    // berebut jalur kritis dengan konten hero.
-    const idle = window.setTimeout(() => {
-      init().catch(() => { /* tetap versi CSS */ });
-    }, 350);
+    // Three.js besar (~150 KB gzip): jangan berebut jalur kritis hero.
+    // Muat saat browser idle SETELAH load — versi CSS tampil duluan,
+    // crossfade menyusul. Di koneksi lambat / mode hemat data, tunggu
+    // sampai pengunjung menyentuh panggungnya; versi CSS tetap bagus.
+    const conn = (navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }).connection;
+    const slowConn = Boolean(
+      conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? ""),
+    );
+    let idleId = 0;
+    let loadHandler: (() => void) | null = null;
+    const start = () => { if (!disposed) init().catch(() => { /* tetap versi CSS */ }); };
+    if (slowConn) {
+      stage.addEventListener("pointerenter", start, { once: true });
+      stage.addEventListener("pointerdown", start, { once: true });
+    } else {
+      const schedule = () => {
+        if ("requestIdleCallback" in window) {
+          idleId = window.requestIdleCallback(start, { timeout: 3000 });
+        } else {
+          idleId = (window as Window).setTimeout(start, 1200);
+        }
+      };
+      if (document.readyState === "complete") schedule();
+      else {
+        loadHandler = schedule;
+        window.addEventListener("load", loadHandler, { once: true });
+      }
+    }
 
     async function init() {
       const THREE = await import("three");
@@ -384,7 +409,11 @@ export function Ouroboros3D({
 
     return () => {
       disposed = true;
-      window.clearTimeout(idle);
+      if ("cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+      window.clearTimeout(idleId);
+      if (loadHandler) window.removeEventListener("load", loadHandler);
+      stage.removeEventListener("pointerenter", start);
+      stage.removeEventListener("pointerdown", start);
       cleanup?.();
     };
     // itemsKey adalah kunci stabil dari daftar logo.
