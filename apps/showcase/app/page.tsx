@@ -7,6 +7,7 @@ import {
   Parallax, TextReveal, ScrollSweep, AruthtaleMark,
   Code, Layers, Shield, Globe, Sparkle, ArrowUpRight, LearningVault,
   CrossLink, Ouroboros, WorkStage, MagneticButton, Stagger, StaggerItem,
+  ConstellationField,
 } from "@arufolio/ui";
 
 /** Teknologi untuk legenda — diambil dari tag proyek + daftar inti. */
@@ -46,6 +47,11 @@ export default function HomePage() {
 
   return (
     <>
+      {/* 12 rasi di tepi layar, di belakang konten — menyala satu-satu
+          mengikuti zona scroll. Konten dibungkus relative z-10 supaya
+          rasi benar-benar di belakang teks. */}
+      <ConstellationField />
+      <div className="relative z-10">
       {/* ═══════════════════════ HERO ═══════════════════════ */}
       <section className="relative overflow-hidden pt-[clamp(16px,3.5vh,48px)] pb-[clamp(48px,8vh,96px)]">
         {/* Latar polos. Sebelumnya di sini ada klip aurora ungu-hijau plus dua
@@ -392,6 +398,7 @@ export default function HomePage() {
           </div>
         </Reveal>
       </section>
+      </div>
     </>
   );
 }
