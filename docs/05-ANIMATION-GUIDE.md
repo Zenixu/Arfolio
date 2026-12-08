@@ -37,7 +37,13 @@ rasi bintang yang punya override mode terang di tokens.css. Elemen kedua di hari
 di kolom kanan hero showcase — cincin armillary (cincin logo utama +
 dua cincin emas tipis berpresesi + mark bercahaya) yang MENGGANTIKAN
 Ouroboros CSS di posisi yang sama; versi CSS tampil duluan lalu
-crossfade ke 3D, dan tetap dipakai kalau WebGL gagal/reduced-motion.
+crossfade, dan tetap dipakai saat reduced-motion. Cincin hero memakai
+proyeksi canvas 2D, BUKAN Three.js: versi Three.js membuat PageSpeed
+mobile showcase jatuh ke 68-81 (chunk ~103 KiB + long task), sedangkan
+canvas memberi tampilan sama dengan biaya ~3 KB. Konten hero (judul,
+lede, CTA) memakai animasi CSS `eager` sejak paint pertama supaya LCP
+tidak menunggu hidrasi — lede yang tertahan Reveal adalah penyebab
+LCP 4,4 dtk pada pengukuran 8 Des 2026.
 Guardrail-nya wajib untuk elemen 3D berikutnya:
 three dimuat DINAMIS hanya saat bagian mendekati viewport (tidak masuk
 First Load JS), render berhenti saat di luar layar/tab tersembunyi,

@@ -74,10 +74,13 @@ const MOTION_TAG = {
 } as const;
 
 export function Reveal({
-  children, delay = 0, className, variant = "up", as: Tag = "div",
+  children, delay = 0, className, variant = "up", as: Tag = "div", eager = false,
 }: {
   children: ReactNode; delay?: number; className?: string;
   variant?: Variant; as?: "div" | "li" | "section" | "article";
+  /** Konten hero (kandidat LCP): animasi CSS murni sejak paint pertama,
+      tidak menunggu hidrasi JS — LCP tidak tertahan observer/hidrasi. */
+  eager?: boolean;
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const inView = useInView(ref, {
@@ -103,6 +106,19 @@ export function Reveal({
   const show = inView || timedOut || reduce === true;
   const variantClass = variant === "up" ? "reveal" : `reveal-${variant}`;
   const Component = MOTION_TAG[Tag];
+
+  if (eager) {
+    return (
+      <div
+        ref={ref as never}
+        className={cn(variantClass, className)}
+        data-eager="true"
+        style={{ animationDelay: `${delay / 1000}s` }}
+      >
+        {children}
+      </div>
+    );
+  }
 
   // Sebelum hydration: div biasa, tanpa inline style — SSR HTML bersih.
   // ref TETAP dipasang di sini: kalau ref.current null, useInView akan

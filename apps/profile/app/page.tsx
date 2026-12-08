@@ -95,11 +95,11 @@ export default function ProfileHome() {
                 itu yang membuat hero terasa mengulang. Isi yang berguna dari
                 baris ini (handle + brand) sudah pindah ke label di atas. */}
 
-            <Reveal delay={340}>
+            <Reveal delay={180} eager>
               <p className="lede mt-6">{identity.headline}</p>
             </Reveal>
 
-            <Reveal delay={420}>
+            <Reveal delay={260} eager>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <MagneticButton>
                   <Button href="/certificates" size="lg" withArrow>Lihat Sertifikat</Button>
@@ -108,7 +108,7 @@ export default function ProfileHome() {
             </Reveal>
 
             {/* "Lihat Karya" — kartu lintas-situs menuju portofolio utama. */}
-            <Reveal delay={460}>
+            <Reveal delay={340} eager>
               <CrossLink
                 href="https://aruthtales.my.id"
                 site="showcase"

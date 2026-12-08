@@ -76,7 +76,7 @@ export default function HomePage() {
               <TextReveal text="Aruthtales Studio" className="hero-place" delay={160} eager />
             </h1>
 
-            <Reveal delay={320}>
+            <Reveal delay={180} eager>
               <p className="lede mt-7">
                 Aplikasi kasir, katalog produk, dan dashboard internal. Dari sketsa
                 sampai deploy, dikerjakan sendiri. Tujuh proyek sudah selesai dan
@@ -84,7 +84,7 @@ export default function HomePage() {
               </p>
             </Reveal>
 
-            <Reveal delay={420}>
+            <Reveal delay={260} eager>
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <MagneticButton>
                   <Button href="/work" size="lg" withArrow>Lihat karya</Button>
@@ -102,7 +102,7 @@ export default function HomePage() {
             {/* "Kenal Saya" — sengaja dibuat lebih spesial daripada tombol ghost:
                 kartu lintas-situs dengan lambang, keterangan, dan garis aksen yang
                 menyala saat hover. Ini jalur utama menuju profil personal. */}
-            <Reveal delay={480}>
+            <Reveal delay={340} eager>
               <CrossLink
                 href="https://rchibnu.aruthtales.my.id"
                 site="profile"
@@ -116,7 +116,7 @@ export default function HomePage() {
             {/* Cincin armillary 3D di kanan hero — menggantikan Ouroboros
                 CSS di posisi yang sama (versi CSS jadi tampilan awal lalu
                 crossfade ke Three.js); di HP tampil di bawah teks. */}
-            <Reveal delay={200}>
+            <Reveal delay={120} eager>
               <div className="flex justify-center lg:justify-end">
                 <Ouroboros3D items={OUROBOROS_CORE} />
               </div>

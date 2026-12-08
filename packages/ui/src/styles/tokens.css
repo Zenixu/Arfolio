@@ -251,6 +251,14 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
    sudah tidak dipakai lagi — jangan ditambah kembali. */
 .reveal { opacity: 1; transform: none; }
 .js .reveal { opacity: 0; transform: translateY(14px); }
+/* Reveal eager (hero): naik lewat CSS murni sejak paint pertama. */
+.reveal[data-eager="true"] {
+  animation: reveal-rise .55s var(--ease-out) both;
+}
+@keyframes reveal-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 /* Varian: topeng naik — dulu `clip-path` (bukan transform/opacity), kini
    didefinisikan ulang sebagai opacity + translateY 18px supaya tetap

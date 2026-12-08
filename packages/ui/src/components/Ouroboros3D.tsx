@@ -1,36 +1,51 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type * as ThreeNS from "three";
 import { cn } from "../lib/cn";
 import { hasTechIcon, techIconSlug } from "./TechIcon";
 import { Ouroboros } from "./Ouroboros";
-import {
-  chipTexture, dotTexture, glowTexture, markTexture,
-  themedMaterials, watchSceneTheme,
-} from "../lib/threeFx";
 
 /**
- * Ouroboros3D — cincin armillary 3D pengganti Ouroboros CSS di hero showcase.
+ * Ouroboros3D — cincin armillary pengganti Ouroboros CSS di hero showcase.
  *
  * Bentuknya evolusi Ouroboros, bukan globe kedua: cincin utama berisi logo
- * tetap jadi identitasnya, tapi sekarang miring 3D beneran (logo lewat di
- * depan & di belakang inti), ditambah dua cincin emas tipis yang berputar
- * pelan di sumbu lain seperti bola armillary, bintang satelit kecil, dan
- * inti mark bercahaya. Bisa diseret, miring mengikuti kursor (parallax),
+ * tetap jadi identitasnya, tapi miring 3D beneran (logo lewat di depan &
+ * di belakang inti), ditambah dua cincin emas tipis yang berputar pelan
+ * di sumbu lain seperti bola armillary, bintang satelit kecil, dan inti
+ * mark bercahaya. Bisa diseret, miring mengikuti kursor (parallax),
  * hover logo memperbesar + label nama.
  *
  * Posisi: MENGGANTIKAN Ouroboros di kolom kanan hero — bukan elemen baru
  * di bawah hero. Versi CSS tetap dirender duluan di panggung yang sama
- * (tampil seketika, LCP aman, tanpa lompatan layout), lalu versi 3D
- * fade-in menggantikannya setelah three.js selesai dimuat dinamis.
- * Kalau WebGL gagal / reduced-motion, versi CSS tetap dipakai.
+ * (tampil seketika, LCP aman), lalu canvas fade-in menggantikannya.
  *
- * Guardrail performa sama seperti SkillGlobe3D: three tidak masuk First
- * Load JS, render berhenti saat di luar layar/tab tersembunyi, DPR maks 2.
+ * Kenapa canvas 2D, bukan Three.js: versi Three.js (8 Des 2026) membuat
+ * PageSpeed mobile showcase jatuh ke 68-81 (chunk ~103 KiB, long task
+ * 230ms, LCP tertahan). Proyeksi 3D sederhana di canvas 2D memberi
+ * tampilan yang sama dengan biaya ~3 KB dan tanpa long task. Globe di
+ * profile tetap Three.js karena di sana skornya 99 (dimuat saat
+ * mendekati viewport, bukan di hero).
  */
 
-const GOLD = 0xd9a441;
+type Vec = [number, number, number];
+
+const rotX = (p: Vec, a: number): Vec => {
+  const c = Math.cos(a), s = Math.sin(a);
+  return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+};
+const rotY = (p: Vec, a: number): Vec => {
+  const c = Math.cos(a), s = Math.sin(a);
+  return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
+};
+
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
 
 export function Ouroboros3D({
   items,
@@ -41,7 +56,7 @@ export function Ouroboros3D({
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<"css" | "fading" | "3d">("css");
+  const [phase, setPhase] = useState<"css" | "fading" | "canvas">("css");
 
   const list = items.filter(hasTechIcon);
   const itemsKey = list.join(",");
@@ -49,199 +64,62 @@ export function Ouroboros3D({
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    // Reduced-motion: tetap versi CSS (yang juga menghormati preferensi itu).
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
     const names = itemsKey ? itemsKey.split(",") : [];
     if (!names.length) return;
 
     let disposed = false;
     let cleanup: (() => void) | null = null;
-    // Three.js besar (~150 KB gzip): jangan berebut jalur kritis hero.
-    // Muat saat browser idle SETELAH load — versi CSS tampil duluan,
-    // crossfade menyusul. Di koneksi lambat / mode hemat data, tunggu
-    // sampai pengunjung menyentuh panggungnya; versi CSS tetap bagus.
-    const conn = (navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-    }).connection;
-    const slowConn = Boolean(
-      conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? ""),
-    );
-    let idleId = 0;
-    let loadHandler: (() => void) | null = null;
-    const start = () => { if (!disposed) init().catch(() => { /* tetap versi CSS */ }); };
-    if (slowConn) {
-      stage.addEventListener("pointerenter", start, { once: true });
-      stage.addEventListener("pointerdown", start, { once: true });
-    } else {
-      const schedule = () => {
-        if ("requestIdleCallback" in window) {
-          idleId = window.requestIdleCallback(start, { timeout: 3000 });
-        } else {
-          idleId = (window as Window).setTimeout(start, 1200);
-        }
-      };
-      if (document.readyState === "complete") schedule();
-      else {
-        loadHandler = schedule;
-        window.addEventListener("load", loadHandler, { once: true });
-      }
-    }
 
-    async function init() {
-      const THREE = await import("three");
+    (async () => {
+      const [markImg, ...logoImgs] = await Promise.all([
+        loadImage("/logos/aruthtale-mark.webp"),
+        ...names.map((n) => loadImage(`/logos/${techIconSlug(n)}.svg`)),
+      ]);
       if (disposed || !stageRef.current) return;
       const stageEl = stageRef.current;
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.domElement.className = "ouro3d-canvas";
-      renderer.domElement.setAttribute("aria-hidden", "true");
-      stageEl.appendChild(renderer.domElement);
+      const canvas = document.createElement("canvas");
+      canvas.className = "ouro3d-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      stageEl.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) { canvas.remove(); return; }
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
-      camera.position.set(0, 0, 7.4);
-
-      const world = new THREE.Group();
-      world.rotation.order = "YXZ";
-      scene.add(world);
-
-      const disposables: { dispose: () => void }[] = [];
-      const track = <T extends { dispose: () => void }>(o: T): T => {
-        disposables.push(o);
-        return o;
+      const tip = tipRef.current;
+      let W = 0, H = 0;
+      const DPR = Math.min(window.devicePixelRatio || 1, 2);
+      const resize = () => {
+        W = stageEl.clientWidth; H = stageEl.clientHeight;
+        canvas.width = W * DPR; canvas.height = H * DPR;
       };
-      // Warna adegan mengikuti tema terang/gelap (lihat threeFx).
-      const themed = themedMaterials();
+      resize();
+      const ro = new ResizeObserver(resize);
+      ro.observe(stageEl);
 
-      const R = 1.9;
-      const ringLine = (radius: number, opacity: number, dashed = false) => {
-        const pts: ThreeNS.Vector3[] = [];
-        for (let i = 0; i <= 128; i++) {
-          const a = (i / 128) * Math.PI * 2;
-          pts.push(new THREE.Vector3(radius * Math.cos(a), 0, radius * Math.sin(a)));
-        }
-        const mat = dashed
-          ? track(new THREE.LineDashedMaterial({
-              color: GOLD, transparent: true, opacity,
-              dashSize: 0.09, gapSize: 0.07, depthWrite: false,
-            }))
-          : track(new THREE.LineBasicMaterial({
-              color: GOLD, transparent: true, opacity, depthWrite: false,
-            }));
-        themed.line(mat, opacity, Math.min(opacity * 1.9, 0.9));
-        const line = new THREE.Line(
-          track(new THREE.BufferGeometry().setFromPoints(pts)),
-          mat,
-        );
-        if (dashed) line.computeLineDistances();
-        return line;
+      /* Warna mengikuti tema terang/gelap. */
+      let lineRgb = "217,164,65";
+      const applyTheme = () => {
+        lineRgb = document.documentElement.dataset.theme === "light"
+          ? "138,100,32" : "217,164,65";
       };
+      applyTheme();
+      const mo = new MutationObserver(applyTheme);
+      mo.observe(document.documentElement, {
+        attributes: true, attributeFilter: ["data-theme"],
+      });
 
-      /* Cahaya inti */
-      const glowMat = track(new THREE.SpriteMaterial({
-        map: track(glowTexture(THREE)), transparent: true, opacity: 0.5, depthWrite: false,
+      const stars = Array.from({ length: 90 }, () => ({
+        x: Math.random(), y: Math.random(),
+        r: Math.random() * 1.2 + 0.4, p: Math.random() * 6.28,
       }));
-      themed.sprite(glowMat);
-      const glow = new THREE.Sprite(glowMat);
-      glow.scale.setScalar(3.6);
-      world.add(glow);
-
-      /* Cincin utama berisi logo */
-      world.add(ringLine(R, 0.45, true));
-      const logoSprites: ThreeNS.Sprite[] = [];
-      await Promise.all(names.map(async (name, i) => {
-        const slug = techIconSlug(name);
-        if (!slug) return;
-        const tex = track(await chipTexture(THREE, { name, slug }));
-        if (disposed) return;
-        const sp = new THREE.Sprite(track(new THREE.SpriteMaterial({
-          map: tex, transparent: true, depthWrite: false,
-        })));
-        sp.userData.name = name;
-        sp.userData.index = i;
-        world.add(sp);
-        logoSprites.push(sp);
-      }));
-      if (disposed) { renderer.dispose(); return; }
-      logoSprites.sort((a, b) => a.userData.index - b.userData.index);
-
-      /* Cincin armillary dalam — miring, berpresesi pelan */
-      const innerTilt = new THREE.Group();
-      innerTilt.rotation.x = 1.15;
-      const innerSpin = new THREE.Group();
-      innerSpin.add(ringLine(R * 0.8, 0.38));
-      innerTilt.add(innerSpin);
-      world.add(innerTilt);
-
-      /* Cincin luar + bintang satelit */
-      const outerTilt = new THREE.Group();
-      outerTilt.rotation.x = 0.95;
-      const outerSpin = new THREE.Group();
-      outerSpin.add(ringLine(R * 1.16, 0.26));
-      outerTilt.add(outerSpin);
-      world.add(outerTilt);
-
-      const dotTex = track(dotTexture(THREE));
-      const satellites: ThreeNS.Sprite[] = [];
-      for (let i = 0; i < 3; i++) {
-        const satMat = track(new THREE.SpriteMaterial({
-          map: dotTex, transparent: true, opacity: 0.9, depthWrite: false,
-        }));
-        themed.sprite(satMat);
-        const sp = new THREE.Sprite(satMat);
-        sp.scale.setScalar(0.2);
-        outerSpin.add(sp);
-        satellites.push(sp);
-      }
-
-      /* Inti: mark aruthtale bercahaya */
-      let core: ThreeNS.Sprite | null = null;
-      try {
-        const tex = track(await markTexture(THREE, "/logos/aruthtale-mark.webp"));
-        if (!disposed) {
-          core = new THREE.Sprite(track(new THREE.SpriteMaterial({
-            map: tex, transparent: true, depthWrite: false,
-          })));
-          core.scale.setScalar(0.92);
-          world.add(core);
-        }
-      } catch { /* inti kosong tidak apa-apa, cahaya tetap ada */ }
-      if (disposed) { renderer.dispose(); return; }
-
-      /* Bintang latar */
-      const starCount = 110;
-      const starPos = new Float32Array(starCount * 3);
-      for (let i = 0; i < starCount; i++) {
-        const r = 3.2 + Math.random() * 2.4;
-        const th = Math.random() * Math.PI * 2;
-        const ph = Math.acos(2 * Math.random() - 1);
-        starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
-        starPos[i * 3 + 1] = r * Math.cos(ph) * 0.8;
-        starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th) - 1.4;
-      }
-      const starGeo = track(new THREE.BufferGeometry());
-      starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-      const starsMat = track(new THREE.PointsMaterial({
-        map: dotTex, size: 0.05, transparent: true, opacity: 0.7,
-        depthWrite: false, color: 0xe8d9b0,
-      }));
-      themed.line(starsMat, 0.7, 0.9, "starPoints");
-      const stars = new THREE.Points(starGeo, starsMat);
-      scene.add(stars);
-
-      const unwatchTheme = watchSceneTheme((t) => themed.apply(t));
 
       /* ---------- interaksi ---------- */
-      let rotY = 0.35, rotX = 0.38, velY = 0;
+      let rotYv = 0.35, rotXv = 0.38, velY = 0;
       let parX = 0, parY = 0, parTX = 0, parTY = 0;
       let dragging = false, lastX = 0, lastY = 0;
-      let hovered: ThreeNS.Sprite | null = null;
-      const raycaster = new THREE.Raycaster();
-      raycaster.camera = camera;
-      const pointer = new THREE.Vector2();
-      const tip = tipRef.current;
+      let hovered = -1;
+      let chipPos: { x: number; y: number; r: number }[] = [];
 
       const onPointerDown = (e: PointerEvent) => {
         dragging = true;
@@ -254,29 +132,24 @@ export function Ouroboros3D({
         if (dragging) {
           const dx = e.clientX - lastX, dy = e.clientY - lastY;
           lastX = e.clientX; lastY = e.clientY;
-          rotY += dx * 0.005;
+          rotYv += dx * 0.005;
           velY = dx * 0.005;
-          rotX = Math.max(-0.9, Math.min(1.0, rotX + dy * 0.003));
+          rotXv = Math.max(-0.9, Math.min(1.0, rotXv + dy * 0.003));
           return;
         }
-        // Parallax halus mengikuti posisi kursor di panggung.
         parTX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.22;
         parTY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.16;
-        pointer.set(
-          ((e.clientX - rect.left) / rect.width) * 2 - 1,
-          -((e.clientY - rect.top) / rect.height) * 2 + 1,
-        );
-        raycaster.setFromCamera(pointer, camera);
-        const hit = raycaster.intersectObjects(logoSprites, false)[0];
-        hovered = (hit?.object as ThreeNS.Sprite) ?? null;
-        stageEl.classList.toggle("is-hovering", Boolean(hovered));
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        hovered = -1;
+        chipPos.forEach((c, i) => {
+          if (Math.hypot(mx - c.x, my - c.y) < c.r) hovered = i;
+        });
+        stageEl.classList.toggle("is-hovering", hovered >= 0);
         if (tip) {
-          if (hovered) {
-            tip.textContent = hovered.userData.name;
+          if (hovered >= 0) {
+            tip.textContent = names[hovered];
             tip.style.opacity = "1";
-          } else {
-            tip.style.opacity = "0";
-          }
+          } else tip.style.opacity = "0";
         }
       };
       const endDrag = () => {
@@ -284,16 +157,15 @@ export function Ouroboros3D({
         stageEl.classList.remove("is-dragging");
       };
       const onPointerLeave = () => {
-        hovered = null;
-        parTX = 0; parTY = 0;
+        hovered = -1; parTX = 0; parTY = 0;
         stageEl.classList.remove("is-hovering");
         if (tip) tip.style.opacity = "0";
       };
       const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "ArrowLeft") { rotY -= 0.22; e.preventDefault(); }
-        else if (e.key === "ArrowRight") { rotY += 0.22; e.preventDefault(); }
-        else if (e.key === "ArrowUp") { rotX = Math.max(-0.9, rotX - 0.14); e.preventDefault(); }
-        else if (e.key === "ArrowDown") { rotX = Math.min(1.0, rotX + 0.14); e.preventDefault(); }
+        if (e.key === "ArrowLeft") { rotYv -= 0.22; e.preventDefault(); }
+        else if (e.key === "ArrowRight") { rotYv += 0.22; e.preventDefault(); }
+        else if (e.key === "ArrowUp") { rotXv = Math.max(-0.9, rotXv - 0.14); e.preventDefault(); }
+        else if (e.key === "ArrowDown") { rotXv = Math.min(1.0, rotXv + 0.14); e.preventDefault(); }
       };
       stageEl.addEventListener("pointerdown", onPointerDown);
       stageEl.addEventListener("pointermove", onPointerMove);
@@ -302,74 +174,170 @@ export function Ouroboros3D({
       stageEl.addEventListener("pointerleave", onPointerLeave);
       stageEl.addEventListener("keydown", onKeyDown);
 
-      /* ---------- ukuran ---------- */
-      const resize = () => {
-        const w = stageEl.clientWidth, h = stageEl.clientHeight;
-        if (!w || !h) return;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-      };
-      resize();
-      const ro = new ResizeObserver(resize);
-      ro.observe(stageEl);
-
-      /* ---------- loop render ---------- */
+      /* ---------- gambar ---------- */
       let raf = 0;
       let visible = true;
-      let last = performance.now();
-      const clockStart = last;
-      const tmpV = new THREE.Vector3();
+      const t0 = performance.now();
 
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
-        const dt = Math.min((now - last) / 1000, 0.05);
-        last = now;
-        const t = (now - clockStart) / 1000;
-
-        if (!dragging) {
-          rotY += velY;
-          velY *= Math.pow(0.06, dt);
-        }
+        const t = (now - t0) / 1000;
+        if (!dragging) { rotYv += velY; velY *= 0.94; }
         parX += (parTX - parX) * 0.045;
         parY += (parTY - parY) * 0.045;
-        world.rotation.y = rotY + parX;
-        world.rotation.x = rotX + parY;
-        stars.rotation.y = t * 0.004;
+        const viewY = rotYv + parX, viewX = rotXv + parY;
+        const view = (p: Vec): Vec => rotX(rotY(p, viewY), viewX);
 
-        innerSpin.rotation.y = t * 0.11 + 0.7;
-        outerSpin.rotation.y = -t * 0.08 - 0.5;
-        satellites.forEach((sp, i) => {
-          const a = t * 0.22 + i * ((Math.PI * 2) / 3);
-          sp.position.set(R * 1.16 * Math.cos(a), 0, R * 1.16 * Math.sin(a));
-        });
-        if (core) core.scale.setScalar(0.92 * (1 + 0.025 * Math.sin(t * 2.0)));
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        const cx = W / 2, cy = H / 2;
+        const R = Math.min(W, H) * 0.365;
+        const f = R * 3.6;
+        const proj = (p: Vec) => {
+          const s = f / (f + p[2]);
+          return { x: cx + p[0] * s, y: cy + p[1] * s, z: p[2], s };
+        };
+
+        for (const st of stars) {
+          ctx.globalAlpha = 0.22 + 0.32 * (0.5 + 0.5 * Math.sin(t * 1.4 + st.p));
+          ctx.fillStyle = `rgb(${lineRgb})`;
+          ctx.beginPath();
+          ctx.arc(st.x * W, st.y * H, st.r, 0, 6.283);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.35);
+        glow.addColorStop(0, `rgba(${lineRgb},0.16)`);
+        glow.addColorStop(0.55, `rgba(${lineRgb},0.05)`);
+        glow.addColorStop(1, `rgba(${lineRgb},0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.35, 0, 6.283);
+        ctx.fill();
+
+        ctx.lineWidth = 1;
+        const drawRing = (
+          radius: number,
+          transform: (p: Vec) => Vec,
+          baseA: number,
+          dashed = false,
+        ) => {
+          const SEG = 110;
+          let prev: ReturnType<typeof proj> | null = null;
+          if (dashed) ctx.setLineDash([3, 5]);
+          for (let k = 0; k <= SEG; k++) {
+            const a = (k / SEG) * 6.283;
+            const p = proj(view(transform([
+              radius * Math.cos(a), 0, radius * Math.sin(a),
+            ])));
+            if (prev) {
+              const zz = (prev.z + p.z) / 2 / radius;
+              const alpha = baseA * (0.35 + 0.65 * (0.5 - zz * 0.5));
+              ctx.strokeStyle = `rgba(${lineRgb},${alpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(prev.x, prev.y);
+              ctx.lineTo(p.x, p.y);
+              ctx.stroke();
+            }
+            prev = p;
+          }
+          if (dashed) ctx.setLineDash([]);
+        };
 
         const orbit = t * 0.055;
-        const rect = stageEl.getBoundingClientRect();
-        logoSprites.forEach((sp, i) => {
-          const a = (i / logoSprites.length) * Math.PI * 2 + orbit;
-          sp.position.set(R * Math.cos(a), 0, R * Math.sin(a));
-          sp.getWorldPosition(tmpV);
-          const depth = Math.max(0, Math.min(1, (tmpV.z + R) / (R * 2)));
-          const isHover = sp === hovered;
-          const s = (0.44 + 0.26 * depth) * (isHover ? 1.25 : 1);
-          sp.scale.set(s, s, 1);
-          (sp.material as ThreeNS.SpriteMaterial).opacity = isHover ? 1 : 0.55 + 0.45 * depth;
-          if (isHover && tip) {
-            tmpV.project(camera);
-            tip.style.left = `${((tmpV.x + 1) / 2) * rect.width}px`;
-            tip.style.top = `${((1 - tmpV.y) / 2) * rect.height - 32}px`;
-          }
-        });
+        const precB = t * 0.11 + 0.7;
+        const precC = -t * 0.08 - 0.5;
 
-        renderer.render(scene, camera);
-      };
-      const startLoop = () => {
-        if (!raf && visible && !document.hidden) {
-          last = performance.now();
-          raf = requestAnimationFrame(frame);
+        drawRing(R * 1.16, (p) => rotY(rotX(p, 0.95), precC), 0.34);
+        for (let i = 0; i < 3; i++) {
+          const a = t * 0.22 + i * 2.094;
+          const sp = proj(view(rotY(rotX(
+            [R * 1.16 * Math.cos(a), 0, R * 1.16 * Math.sin(a)], 0.95,
+          ), precC)));
+          const sg = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, 9);
+          sg.addColorStop(0, `rgba(${lineRgb},0.95)`);
+          sg.addColorStop(0.4, `rgba(${lineRgb},0.45)`);
+          sg.addColorStop(1, `rgba(${lineRgb},0)`);
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 9, 0, 6.283);
+          ctx.fill();
         }
+        drawRing(R * 0.8, (p) => rotY(rotX(p, 1.15), precB), 0.46);
+        drawRing(R, (p) => p, 0.6, true);
+
+        /* Chip logo: gambar jauh -> dekat, inti di tengah urutan. */
+        const chipBase = Math.max(36, Math.min(50, W * 0.115));
+        const chips = names.map((name, i) => {
+          const a = (i / names.length) * 6.283 + orbit;
+          const p = proj(view([R * Math.cos(a), 0, R * Math.sin(a)]));
+          const depth = 0.5 - p.z / (R * 2);
+          const size = chipBase * (0.74 + 0.4 * depth) * (hovered === i ? 1.22 : 1);
+          return { i, name, x: p.x, y: p.y, z: p.z, depth, size };
+        });
+        chipPos = chips.map((c) => ({ x: c.x, y: c.y, r: c.size / 2 }));
+
+        const drawChip = (c: (typeof chips)[number]) => {
+          const r = c.size / 2;
+          ctx.globalAlpha = hovered === c.i ? 1 : 0.55 + 0.45 * c.depth;
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, r, 0, 6.283);
+          ctx.fillStyle = "rgba(18,20,30,0.94)";
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = hovered === c.i
+            ? `rgba(${lineRgb},0.95)` : `rgba(${lineRgb},0.4)`;
+          ctx.stroke();
+          const img = logoImgs[c.i];
+          if (img) {
+            const s = c.size * 0.54;
+            ctx.drawImage(img, c.x - s / 2, c.y - s / 2, s, s);
+          } else {
+            ctx.fillStyle = `rgb(${lineRgb})`;
+            ctx.font = `700 ${c.size * 0.4}px system-ui, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(c.name.charAt(0), c.x, c.y + 1);
+          }
+          ctx.globalAlpha = 1;
+          if (hovered === c.i && tip) {
+            tip.style.left = `${c.x}px`;
+            tip.style.top = `${c.y - r - 6}px`;
+          }
+        };
+
+        const sorted = [...chips].sort((a, b) => b.z - a.z);
+        sorted.filter((c) => c.z > 0).forEach(drawChip);
+
+        /* Inti mark berdenyut halus. */
+        const coreR = Math.max(30, Math.min(42, W * 0.1)) * (1 + 0.025 * Math.sin(t * 2));
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR + 8, 0, 6.283);
+        ctx.fillStyle = `rgba(${lineRgb},0.07)`;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR, 0, 6.283);
+        ctx.fillStyle = "rgba(18,20,30,0.95)";
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(${lineRgb},0.65)`;
+        ctx.stroke();
+        if (markImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR * 0.78, 0, 6.283);
+          ctx.clip();
+          const s = coreR * 1.56;
+          ctx.drawImage(markImg, cx - s / 2, cy - s / 2, s, s);
+          ctx.restore();
+        }
+
+        sorted.filter((c) => c.z <= 0).forEach(drawChip);
+      };
+
+      const startLoop = () => {
+        if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
       };
       const stopLoop = () => {
         if (raf) cancelAnimationFrame(raf);
@@ -384,16 +352,17 @@ export function Ouroboros3D({
       document.addEventListener("visibilitychange", onVis);
       startLoop();
 
-      // Crossfade dari versi CSS ke 3D, lalu lepas versi CSS.
       setPhase("fading");
-      const fadeTimer = window.setTimeout(() => { if (!disposed) setPhase("3d"); }, 750);
+      const fadeTimer = window.setTimeout(() => {
+        if (!disposed) setPhase("canvas");
+      }, 750);
 
       cleanup = () => {
-        unwatchTheme();
         window.clearTimeout(fadeTimer);
         stopLoop();
         visIo.disconnect();
         ro.disconnect();
+        mo.disconnect();
         document.removeEventListener("visibilitychange", onVis);
         stageEl.removeEventListener("pointerdown", onPointerDown);
         stageEl.removeEventListener("pointermove", onPointerMove);
@@ -401,19 +370,12 @@ export function Ouroboros3D({
         stageEl.removeEventListener("pointercancel", endDrag);
         stageEl.removeEventListener("pointerleave", onPointerLeave);
         stageEl.removeEventListener("keydown", onKeyDown);
-        disposables.forEach((d) => d.dispose());
-        renderer.dispose();
-        renderer.domElement.remove();
+        canvas.remove();
       };
-    }
+    })();
 
     return () => {
       disposed = true;
-      if ("cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
-      window.clearTimeout(idleId);
-      if (loadHandler) window.removeEventListener("load", loadHandler);
-      stage.removeEventListener("pointerenter", start);
-      stage.removeEventListener("pointerdown", start);
       cleanup?.();
     };
     // itemsKey adalah kunci stabil dari daftar logo.
@@ -428,7 +390,7 @@ export function Ouroboros3D({
       tabIndex={0}
       aria-label={`Cincin 3D berisi logo ${list.join(", ")}. Seret atau gunakan tombol panah untuk memutar.`}
     >
-      {phase !== "3d" && (
+      {phase !== "canvas" && (
         <div className="ouro3d-fallback" aria-hidden={phase === "fading"}>
           <Ouroboros items={list} size={22} />
         </div>
