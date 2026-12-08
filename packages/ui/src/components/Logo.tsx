@@ -53,10 +53,11 @@ export function AruthtaleMark({ size = 28, className }: MarkProps) {
 /**
  * ── Lambang Rchibnu ─────────────────────────────────────────────────────────
  *
- * Monogram “R · I” bergaya fox + wisteria (senja Afterglow), dibuat oleh
- * pemilik brand. Karena lambangnya sudah berbentuk cakram penuh dengan
- * latarnya sendiri, satu berkas cukup dipakai di tema gelap maupun terang.
- * WebP 256×256 (26 KB), menggantikan PNG 512×512 (278 KB).
+ * Monogram serif “IR” menyatu + lotus lavender di atas lempeng navy
+ * bundar bering emas ganda (8 Des 2026, turunan polos dari emblem
+ * mewah pemilik brand; versi penuhnya untuk tampilan besar). Satu
+ * keluarga dengan lambang aruthtale, terbaca di tema gelap maupun
+ * terang. WebP 256×256 transparan (18 KB).
  */
 export function RchibnuMark({ size = 28, className }: MarkProps) {
   return (
