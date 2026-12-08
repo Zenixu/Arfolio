@@ -3,6 +3,24 @@ import { cn } from "../lib/cn";
 type MarkProps = { size?: number; className?: string };
 
 /**
+ * Sumber mark lewat endpoint optimizer gambar Next (`/_next/image`),
+ * supaya browser menerima ukuran yang pas (mark 256px untuk tampilan
+ * 28-56px membuang ~30 KiB — temuan PageSpeed 8 Des 2026) tanpa perlu
+ * komponen `next/image` yang menambah JS klien.
+ */
+const OPT_WIDTHS = [32, 48, 64, 96, 128, 256, 384, 640];
+function optSrc(src: string, size: number) {
+  const pick = (target: number) =>
+    OPT_WIDTHS.find((w) => w >= target) ?? 640;
+  const url = (w: number) =>
+    `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
+  return {
+    src: url(pick(size)),
+    srcSet: `${url(pick(size))} 1x, ${url(pick(size * 2))} 2x`,
+  };
+}
+
+/**
  * ── Lambang aruthtale ───────────────────────────────────────────────────────
  *
  * SATU berkas saja: `aruthtale-mark.webp` — lambang utama brand (arch emas
@@ -27,7 +45,7 @@ export function AruthtaleMark({ size = 28, className }: MarkProps) {
       aria-hidden="true"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/aruthtale-mark.webp" alt="" width={size} height={size} />
+      <img {...optSrc("/logos/aruthtale-mark.webp", size)} alt="" width={size} height={size} />
     </span>
   );
 }
@@ -48,7 +66,7 @@ export function RchibnuMark({ size = 28, className }: MarkProps) {
       aria-hidden="true"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/rchibnu-mark.webp" alt="" width={size} height={size} />
+      <img {...optSrc("/logos/rchibnu-mark.webp", size)} alt="" width={size} height={size} />
     </span>
   );
 }

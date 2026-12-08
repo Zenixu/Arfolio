@@ -75,7 +75,7 @@ export function ProfileCard({
         {/* --- Keterangan --- */}
         <div className="flex min-w-0 flex-col p-6 sm:p-7">
           <header className="min-w-0">
-            <h3 className="h3 text-balance">{name}</h3>
+            <p className="h3 text-balance">{name}</p>
           </header>
 
           {role && (

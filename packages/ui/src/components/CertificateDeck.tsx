@@ -179,7 +179,7 @@ export function CertificateDeck({
         </div>
 
         {/* Penunjuk posisi */}
-        <div className="mt-6 flex items-center justify-center gap-1.5" role="tablist" aria-label="Pilih sertifikat">
+        <div className="mt-4 flex items-center justify-center" role="tablist" aria-label="Pilih sertifikat">
           {items.map((c, i) => (
             <button
               key={c.id}

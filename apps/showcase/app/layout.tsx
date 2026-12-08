@@ -18,7 +18,7 @@ const display = Bricolage_Grotesque({
   subsets: ["latin"], variable: "--font-bricolage", display: "swap",
 });
 const body = Instrument_Sans({
-  subsets: ["latin"], variable: "--font-instrument", display: "swap", style: ["normal", "italic"],
+  subsets: ["latin"], variable: "--font-instrument", display: "optional", style: ["normal", "italic"],
 });
 const mono = JetBrains_Mono({
   subsets: ["latin"], variable: "--font-jetbrains", display: "swap",

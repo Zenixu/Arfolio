@@ -1093,15 +1093,19 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
 /* Penunjuk posisi */
 .cert-dot {
   position: relative;
-  width: 6px; height: 6px; border-radius: 999px; border: 0; padding: 0;
-  background: var(--border-strong); cursor: pointer;
+  /* Tombolnya sendiri 24x24 (target sentuh WCAG) — pseudo-element tidak
+     dihitung audit; titik visualnya digambar ::before di tengah. */
+  width: 24px; height: 24px; border: 0; padding: 0;
+  background: transparent; cursor: pointer;
+}
+.cert-dot::before {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  width: 6px; height: 6px; border-radius: 999px;
+  background: var(--border-strong);
+  transform: translate(-50%, -50%);
   transition: width 320ms var(--ease-out), background 220ms ease;
 }
-/* Area sentuh minimal 24px tanpa mengubah tampilan titiknya. */
-.cert-dot::after {
-  content: ""; position: absolute; inset: -9px -6px;
-}
-.cert-dot.is-active { width: 20px; background: var(--accent); }
+.cert-dot.is-active::before { width: 20px; background: var(--accent); }
 
 /* HP: kartu nyaris bertumpuk — celah kecil, miring lebih banyak, dan
    makin ke belakang makin naik + mengecil, sehingga terbaca sebagai
