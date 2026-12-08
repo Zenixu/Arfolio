@@ -241,7 +241,7 @@ export default function ProfileHome() {
       <section className="section container">
         <SectionHeading
           index="02"
-          title={<>Kenapa <span className="afterglow-gradient">{theme.name}</span>?</>}
+          title={<span className="afterglow-gradient">{theme.name}</span>}
           description={theme.summary}
         />
 

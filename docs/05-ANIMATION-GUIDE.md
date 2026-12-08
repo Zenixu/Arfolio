@@ -27,9 +27,18 @@ Observer dan sengaja tidak dirombak: `CountUp`, `Marquee`, `Parallax`,
 `SpotlightCard`, `TiltCard`, `ScrollProgress`, `CursorDot`, `StickyStack`,
 `ScrollSweep`.
 
-Three.js mulai dipakai 2026-12-08 (Fase 2, satu elemen): `SkillGlobe3D`
-di bagian Keahlian profile — globe wireframe emas + 10 logo mengorbit,
-bisa diseret & di-hover. Guardrail-nya wajib untuk elemen 3D berikutnya:
+Three.js mulai dipakai 2026-12-08 (Fase 2): `SkillGlobe3D`
+di bagian Keahlian profile — globe wireframe emas + logo-logo mengorbit
+di dua cincin (12 utama + sisanya lebih kecil di cincin satelit),
+bisa diseret & di-hover. Warna adegan 3D mengikuti tema terang/gelap
+(perunggu tua di mode terang supaya garis tidak hilang di krem;
+`themedMaterials`/`watchSceneTheme` di `lib/threeFx.ts`), sama seperti
+rasi bintang yang punya override mode terang di tokens.css. Elemen kedua di hari yang sama: `Ouroboros3D`
+di kolom kanan hero showcase — cincin armillary (cincin logo utama +
+dua cincin emas tipis berpresesi + mark bercahaya) yang MENGGANTIKAN
+Ouroboros CSS di posisi yang sama; versi CSS tampil duluan lalu
+crossfade ke 3D, dan tetap dipakai kalau WebGL gagal/reduced-motion.
+Guardrail-nya wajib untuk elemen 3D berikutnya:
 three dimuat DINAMIS hanya saat bagian mendekati viewport (tidak masuk
 First Load JS), render berhenti saat di luar layar/tab tersembunyi,
 `prefers-reduced-motion` mematikan putaran otomatis, DPR maks 2, dan

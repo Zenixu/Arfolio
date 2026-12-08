@@ -30,6 +30,7 @@ export { CrossLink } from "./components/CrossLink";
 export { SkillOrbit } from "./components/SkillOrbit";
 export { SkillGlobe3D } from "./components/SkillGlobe3D";
 export { Ouroboros } from "./components/Ouroboros";
+export { Ouroboros3D } from "./components/Ouroboros3D";
 export { ConstellationField } from "./components/Constellation";
 export { WorkStage } from "./components/WorkStage";
 export { LearningVault } from "./components/LearningVault";

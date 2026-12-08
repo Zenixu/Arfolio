@@ -6,7 +6,7 @@ import {
   CountUp, SpotlightCard, TechStack, ArrowRight, Quote, Star,
   Parallax, TextReveal, ScrollSweep, AruthtaleMark,
   Code, Layers, Shield, Globe, Sparkle, ArrowUpRight, LearningVault,
-  CrossLink, Ouroboros, WorkStage, MagneticButton, Stagger, StaggerItem,
+  CrossLink, Ouroboros3D, WorkStage, MagneticButton, Stagger, StaggerItem,
   ConstellationField,
 } from "@arufolio/ui";
 
@@ -113,12 +113,12 @@ export default function HomePage() {
             </Reveal>
             </div>
 
-            {/* Ouroboros di kanan hero — jangkar visual yang mengisi ruang
-                kanan; di HP tampil di bawah teks. Cincinnya satu-satunya
-                pita bergerak di halaman, sesuai keputusan sebelumnya. */}
+            {/* Cincin armillary 3D di kanan hero — menggantikan Ouroboros
+                CSS di posisi yang sama (versi CSS jadi tampilan awal lalu
+                crossfade ke Three.js); di HP tampil di bawah teks. */}
             <Reveal delay={200}>
               <div className="flex justify-center lg:justify-end">
-                <Ouroboros items={OUROBOROS_CORE} size={22} />
+                <Ouroboros3D items={OUROBOROS_CORE} />
               </div>
             </Reveal>
           </div>

@@ -4,14 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import type * as ThreeNS from "three";
 import { cn } from "../lib/cn";
 import { hasTechIcon, techIconSlug } from "./TechIcon";
+import {
+  chipTexture, dotTexture, glowTexture, starTexture,
+  themedMaterials, watchSceneTheme,
+} from "../lib/threeFx";
 
 /**
  * SkillGlobe3D — keahlian sebagai globe wireframe 3D (Three.js).
  *
- * Pengganti SkillGlobe versi CSS: globe emas berputar pelan, 10 logo
- * teknologi utama mengorbit di cincin miring (yang di belakang globe
- * tampil lebih kecil & redup), cincin satelit kedua, bintang bersinar
- * di inti — sejalan dengan rasi bintang di tepi halaman. Di bawahnya
+ * Pengganti SkillGlobe versi CSS: globe emas berputar pelan, logo-logo
+ * teknologi mengorbit di dua cincin miring (12 di cincin utama, sisanya
+ * lebih kecil di cincin satelit; yang di belakang globe tampil lebih
+ * kecil & redup), bintang bersinar di inti — sejalan dengan rasi
+ * bintang di tepi halaman. Di bawahnya
  * tetap enam pil kategori yang menaut ke /skills: halaman depan memberi
  * KESAN, /skills memberi ISI.
  *
@@ -31,125 +36,34 @@ import { hasTechIcon, techIconSlug } from "./TechIcon";
 const PREFERRED = [
   "TypeScript", "React 19", "Next.js", "Tailwind CSS v4", "Node.js",
   "Laravel 12", "PostgreSQL", "Supabase", "Git", "Figma",
+  "JavaScript", "GitHub",
 ];
 
-/** Batas jumlah logo di cincin. Lebih dari ini cincin jadi kabut. */
-const MAX = 10;
+/**
+ * Jumlah logo per cincin. Panggungnya besar, jadi isinya dibuat banyak
+ * dan chip-nya lebih kecil — 10 logo saja terlihat terlalu besar/sparse.
+ */
+const MAX_MAIN = 12;
+const MAX_SAT = 9;
 
 const GOLD = 0xd9a441;
 
 type Featured = { name: string; slug: string };
 
-function pickFeatured(groups: { name: string; items: string[] }[]): Featured[] {
+function pickFeatured(groups: { name: string; items: string[] }[]): {
+  main: Featured[];
+  sat: Featured[];
+} {
   const all = groups.flatMap((g) => g.items);
   const names = PREFERRED.filter((n) => all.includes(n));
   for (const n of all) {
-    if (names.length >= MAX) break;
+    if (names.length >= MAX_MAIN + MAX_SAT) break;
     if (!names.includes(n) && hasTechIcon(n)) names.push(n);
   }
-  return names
+  const featured = names
     .map((name) => ({ name, slug: techIconSlug(name) ?? "" }))
     .filter((f) => f.slug);
-}
-
-/* ---------------- tekstur canvas ---------------- */
-
-function canvasTexture(
-  THREE: typeof ThreeNS,
-  size: number,
-  draw: (ctx: CanvasRenderingContext2D, size: number) => void,
-) {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const ctx = c.getContext("2d")!;
-  draw(ctx, size);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
-
-function glowTexture(THREE: typeof ThreeNS) {
-  return canvasTexture(THREE, 256, (ctx, s) => {
-    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-    g.addColorStop(0, "rgba(217,164,65,0.55)");
-    g.addColorStop(0.45, "rgba(217,164,65,0.18)");
-    g.addColorStop(1, "rgba(217,164,65,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, s, s);
-  });
-}
-
-function starTexture(THREE: typeof ThreeNS) {
-  return canvasTexture(THREE, 256, (ctx, s) => {
-    const c = s / 2, r = s * 0.46, w = s * 0.055;
-    const g = ctx.createRadialGradient(c, c, 0, c, c, r);
-    g.addColorStop(0, "#F5E9C8");
-    g.addColorStop(0.55, "#E8BE6E");
-    g.addColorStop(1, "rgba(217,164,65,0.10)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(c, c - r);
-    ctx.quadraticCurveTo(c + w, c - w, c + r, c);
-    ctx.quadraticCurveTo(c + w, c + w, c, c + r);
-    ctx.quadraticCurveTo(c - w, c + w, c - r, c);
-    ctx.quadraticCurveTo(c - w, c - w, c, c - r);
-    ctx.fill();
-  });
-}
-
-function dotTexture(THREE: typeof ThreeNS) {
-  return canvasTexture(THREE, 64, (ctx, s) => {
-    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-    g.addColorStop(0, "rgba(245,233,200,1)");
-    g.addColorStop(0.4, "rgba(232,217,176,0.55)");
-    g.addColorStop(1, "rgba(232,217,176,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, s, s);
-  });
-}
-
-/** Chip logo: lingkaran gelap berbingkai emas + logo asli dari /public/logos. */
-async function chipTexture(THREE: typeof ThreeNS, item: Featured) {
-  const size = 256;
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const ctx = c.getContext("2d")!;
-  const mid = size / 2;
-  ctx.beginPath();
-  ctx.arc(mid, mid, mid - 4, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(18,20,30,0.94)";
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(217,164,65,0.55)";
-  ctx.stroke();
-  try {
-    const res = await fetch(`/logos/${item.slug}.svg`);
-    if (!res.ok) throw new Error(String(res.status));
-    let svg = await res.text();
-    // Beri ukuran intrinsik supaya rasterisasi SVG tajam & konsisten.
-    svg = svg.replace("<svg ", '<svg width="256" height="256" ');
-    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-    const img = new Image();
-    await new Promise<void>((resolve, reject) => {
-      img.onload = () => resolve();
-      img.onerror = () => reject(new Error("logo load"));
-      img.src = url;
-    });
-    const logo = size * 0.54;
-    ctx.drawImage(img, mid - logo / 2, mid - logo / 2, logo, logo);
-    URL.revokeObjectURL(url);
-  } catch {
-    ctx.fillStyle = "#E8BE6E";
-    ctx.font = `700 ${size * 0.4}px system-ui, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(item.name.charAt(0), mid, mid + 4);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
+  return { main: featured.slice(0, MAX_MAIN), sat: featured.slice(MAX_MAIN) };
 }
 
 /* ---------------- komponen ---------------- */
@@ -168,20 +82,28 @@ export function SkillGlobe3D({
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const featured = pickFeatured(groups);
+  const { main: mainFeatured, sat: satFeatured } = pickFeatured(groups);
+  const featured = [...mainFeatured, ...satFeatured];
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   // Kunci stabil supaya effect tidak jalan ulang tiap render.
-  const featuredKey = featured.map((f) => f.slug).join(",");
+  const featuredKey =
+    mainFeatured.map((f) => f.slug).join(",") +
+    "|" +
+    satFeatured.map((f) => f.slug).join(",");
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    const items = featuredKey
-      ? featuredKey.split(",").map((slug) => ({
-          slug,
-          name: featured.find((f) => f.slug === slug)?.name ?? slug,
-        }))
-      : [];
+    const [mainKey, satKey] = featuredKey.split("|");
+    const toItems = (key: string) =>
+      key
+        ? key.split(",").map((slug) => ({
+            slug,
+            name: featured.find((f) => f.slug === slug)?.name ?? slug,
+          }))
+        : [];
+    const items = toItems(mainKey);
+    const satItems = toItems(satKey ?? "");
     if (!items.length) return;
 
     let disposed = false;
@@ -223,6 +145,8 @@ export function SkillGlobe3D({
         disposables.push(o);
         return o;
       };
+      // Warna adegan mengikuti tema terang/gelap (lihat threeFx).
+      const themed = themedMaterials();
 
       /* Globe wireframe dengan fade kedalaman (sisi belakang lebih redup) */
       const R = 1.55;
@@ -249,6 +173,10 @@ export function SkillGlobe3D({
             gl_FragColor = vec4(uColor, uOpacity * mix(0.22, 1.0, t));
           }`,
       }));
+      themed.wire(
+        wireMat.uniforms as { uColor: { value: ThreeNS.Color }; uOpacity: { value: number } },
+        0.5, 0.8,
+      );
       const globe = new THREE.LineSegments(
         track(new THREE.WireframeGeometry(track(new THREE.SphereGeometry(R, 36, 24)))),
         wireMat,
@@ -261,22 +189,28 @@ export function SkillGlobe3D({
         const a = (i / 96) * Math.PI * 2;
         eqPts.push(new THREE.Vector3(R * Math.cos(a), 0, R * Math.sin(a)));
       }
+      const eqMat = track(new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.5, depthWrite: false }));
+      themed.line(eqMat, 0.5, 0.85);
       const equator = new THREE.Line(
         track(new THREE.BufferGeometry().setFromPoints(eqPts)),
-        track(new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.5, depthWrite: false })),
+        eqMat,
       );
       world.add(equator);
 
       /* Cahaya inti + bintang di tengah */
-      const glow = new THREE.Sprite(track(new THREE.SpriteMaterial({
+      const glowMat = track(new THREE.SpriteMaterial({
         map: track(glowTexture(THREE)), transparent: true, opacity: 0.55, depthWrite: false,
-      })));
+      }));
+      themed.sprite(glowMat);
+      const glow = new THREE.Sprite(glowMat);
       glow.scale.setScalar(4.4);
       world.add(glow);
 
-      const centerStar = new THREE.Sprite(track(new THREE.SpriteMaterial({
+      const starMat = track(new THREE.SpriteMaterial({
         map: track(starTexture(THREE)), transparent: true, opacity: 0.95, depthWrite: false,
-      })));
+      }));
+      themed.sprite(starMat);
+      const centerStar = new THREE.Sprite(starMat);
       centerStar.scale.setScalar(0.62);
       world.add(centerStar);
 
@@ -291,12 +225,14 @@ export function SkillGlobe3D({
         const a = (i / 128) * Math.PI * 2;
         ringPts.push(new THREE.Vector3(RING_R * Math.cos(a), 0, RING_R * Math.sin(a)));
       }
+      const ringMat = track(new THREE.LineDashedMaterial({
+        color: GOLD, transparent: true, opacity: 0.45,
+        dashSize: 0.09, gapSize: 0.07, depthWrite: false,
+      }));
+      themed.line(ringMat, 0.45, 0.8);
       const ring = new THREE.Line(
         track(new THREE.BufferGeometry().setFromPoints(ringPts)),
-        track(new THREE.LineDashedMaterial({
-          color: GOLD, transparent: true, opacity: 0.45,
-          dashSize: 0.09, gapSize: 0.07, depthWrite: false,
-        })),
+        ringMat,
       );
       ring.computeLineDistances();
       ringTilt.add(ring);
@@ -313,6 +249,9 @@ export function SkillGlobe3D({
         sp.position.set(RING_R * Math.cos(a), 0, RING_R * Math.sin(a));
         sp.userData.name = item.name;
         sp.userData.index = i;
+        sp.userData.ringR = RING_R;
+        sp.userData.base = 0.36;
+        sp.userData.range = 0.22;
         ringTilt.add(sp);
         logoSprites.push(sp);
       }));
@@ -329,20 +268,31 @@ export function SkillGlobe3D({
         const a = (i / 128) * Math.PI * 2;
         satPts.push(new THREE.Vector3(SAT_R * Math.cos(a), 0, SAT_R * Math.sin(a)));
       }
+      const satRingMat = track(new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.22, depthWrite: false }));
+      themed.line(satRingMat, 0.22, 0.5);
       satTilt.add(new THREE.Line(
         track(new THREE.BufferGeometry().setFromPoints(satPts)),
-        track(new THREE.LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.22, depthWrite: false })),
+        satRingMat,
       ));
       const satTex = track(dotTexture(THREE));
       const satellites: ThreeNS.Sprite[] = [];
-      for (let i = 0; i < 3; i++) {
-        const sp = new THREE.Sprite(track(new THREE.SpriteMaterial({
-          map: satTex, transparent: true, opacity: 0.9, depthWrite: false,
-        })));
-        sp.scale.setScalar(0.22);
+      await Promise.all(satItems.map(async (item, i) => {
+        const tex = track(await chipTexture(THREE, item));
+        if (disposed) return;
+        const mat = track(new THREE.SpriteMaterial({
+          map: tex, transparent: true, depthWrite: false,
+        }));
+        const sp = new THREE.Sprite(mat);
+        sp.userData.name = item.name;
+        sp.userData.index = i;
+        sp.userData.ringR = SAT_R;
+        sp.userData.base = 0.26;
+        sp.userData.range = 0.16;
         satTilt.add(sp);
         satellites.push(sp);
-      }
+      }));
+      if (disposed) { renderer.dispose(); return; }
+      satellites.sort((a, b) => a.userData.index - b.userData.index);
 
       /* Bintang latar */
       const starCount = 150;
@@ -357,11 +307,17 @@ export function SkillGlobe3D({
       }
       const starGeo = track(new THREE.BufferGeometry());
       starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-      const stars = new THREE.Points(starGeo, track(new THREE.PointsMaterial({
+      const starsMat = track(new THREE.PointsMaterial({
         map: satTex, size: 0.055, transparent: true, opacity: 0.75,
         depthWrite: false, color: 0xe8d9b0,
-      })));
+      }));
+      themed.line(starsMat, 0.75, 0.9, "starPoints");
+      const stars = new THREE.Points(starGeo, starsMat);
       scene.add(stars);
+
+      const unwatchTheme = watchSceneTheme((t) => themed.apply(t));
+
+      const allLogos = [...logoSprites, ...satellites];
 
       /* ---------- interaksi ---------- */
       let rotY = 0.6, rotX = 0.32, velY = 0;
@@ -393,7 +349,7 @@ export function SkillGlobe3D({
           -((e.clientY - rect.top) / rect.height) * 2 + 1,
         );
         raycaster.setFromCamera(pointer, camera);
-        const hit = raycaster.intersectObjects(logoSprites, false)[0];
+        const hit = raycaster.intersectObjects(allLogos, false)[0];
         hovered = (hit?.object as ThreeNS.Sprite) ?? null;
         stageEl.classList.toggle("is-hovering", Boolean(hovered));
         if (tip) {
@@ -464,23 +420,20 @@ export function SkillGlobe3D({
 
         if (!reduced) {
           centerStar.scale.setScalar(0.62 * (0.92 + 0.08 * Math.sin(t * 2.2)));
-          satellites.forEach((sp, i) => {
-            const a = t * 0.25 + i * ((Math.PI * 2) / 3);
-            sp.position.set(SAT_R * Math.cos(a), 0, SAT_R * Math.sin(a));
-          });
-        } else {
-          satellites.forEach((sp, i) => {
-            const a = i * ((Math.PI * 2) / 3);
-            sp.position.set(SAT_R * Math.cos(a), 0, SAT_R * Math.sin(a));
-          });
         }
+        satellites.forEach((sp, i) => {
+          const step = (Math.PI * 2) / Math.max(satellites.length, 1);
+          const a = (reduced ? 0 : -t * 0.07) + i * step;
+          sp.position.set(SAT_R * Math.cos(a), 0, SAT_R * Math.sin(a));
+        });
 
         const rect = stageEl.getBoundingClientRect();
-        for (const sp of logoSprites) {
+        for (const sp of allLogos) {
           sp.getWorldPosition(tmpV);
-          const depth = Math.max(0, Math.min(1, (tmpV.z + RING_R) / (RING_R * 2)));
+          const ringR = sp.userData.ringR as number;
+          const depth = Math.max(0, Math.min(1, (tmpV.z + ringR) / (ringR * 2)));
           const isHover = sp === hovered;
-          const s = (0.46 + 0.3 * depth) * (isHover ? 1.28 : 1);
+          const s = (sp.userData.base + sp.userData.range * depth) * (isHover ? 1.3 : 1);
           sp.scale.set(s, s, 1);
           (sp.material as ThreeNS.SpriteMaterial).opacity = isHover ? 1 : 0.55 + 0.45 * depth;
           if (isHover && tip) {
@@ -513,6 +466,7 @@ export function SkillGlobe3D({
       setReady(true);
 
       cleanup = () => {
+        unwatchTheme();
         stopLoop();
         visIo.disconnect();
         ro.disconnect();

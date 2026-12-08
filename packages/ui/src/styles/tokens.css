@@ -730,6 +730,47 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
   color: var(--text-muted); font-size: 0.875rem;
 }
 
+/* ------------------------------------------------------------------ *
+ * Ouroboros3D — cincin armillary Three.js di kolom kanan hero showcase,
+ * menggantikan Ouroboros CSS di posisi yang sama. Panggung berukuran
+ * tetap; versi CSS tampil duluan di tengahnya lalu fade-out saat
+ * canvas 3D siap (crossfade), jadi tidak ada lompatan layout.
+ * ------------------------------------------------------------------ */
+.ouro3d-stage {
+  position: relative;
+  width: clamp(240px, 30vw, 380px);
+  aspect-ratio: 1;
+  cursor: grab; touch-action: pan-y;
+  user-select: none; -webkit-user-select: none;
+  border-radius: 1rem; outline: none;
+}
+.ouro3d-stage:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.ouro3d-stage.is-dragging { cursor: grabbing; }
+.ouro3d-stage.is-hovering { cursor: pointer; }
+.ouro3d-fallback {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; opacity: 1;
+  transition: opacity 700ms var(--ease-out);
+}
+.ouro3d-stage.is-3d .ouro3d-fallback { opacity: 0; pointer-events: none; }
+.ouro3d-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  opacity: 0; transition: opacity 700ms var(--ease-out);
+}
+.ouro3d-stage.is-3d .ouro3d-canvas { opacity: 1; }
+.ouro3d-tip {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  transform: translate(-50%, -140%);
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text); font-size: 0.75rem; line-height: 1;
+  padding: 0.35rem 0.65rem; border-radius: 999px;
+  opacity: 0; transition: opacity 180ms var(--ease-out);
+  pointer-events: none; white-space: nowrap;
+}
+
 /* Pil kategori — "isi" yang menaut ke rincian per kategori */
 .globe-pills {
   display: flex; flex-wrap: wrap; justify-content: center;
@@ -1539,6 +1580,11 @@ a.vault-item:hover .vault-item__title { color: var(--accent); }
   transition: stroke-dashoffset 1.6s var(--ease-out);
 }
 .constellation.is-active .constellation__line { stroke-dashoffset: 0; }
+/* Mode terang: emas pucat hilang di krem — pakai perunggu tua. */
+:root[data-theme="light"] .constellation__line { stroke: rgba(122, 92, 34, 0.7); }
+:root[data-theme="light"] .constellation__star circle { fill: #9A7B3A; }
+:root[data-theme="light"] .constellation__shine path { stroke: #9A7B3A; }
+:root[data-theme="light"] .constellation stop { stop-color: #B98A3E; }
 /* Bintang: menyala berurutan mengikuti transition-delay inline. */
 .constellation__star { opacity: 0; transition: opacity .5s var(--ease-out); }
 .constellation.is-active .constellation__star { opacity: 1; }
