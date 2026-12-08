@@ -18,11 +18,13 @@
     "@arufolio/data": "workspace:*",
     "clsx": "^2.1.1",
     "motion": "15.0.1",
-    "tailwind-merge": "^2.6.0"
+    "tailwind-merge": "^2.6.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
     "@types/react": "^19.0.2",
+    "@types/three": "^0.187.0",
     "react": "^19.0.0",
     "typescript": "^5.7.2"
   }

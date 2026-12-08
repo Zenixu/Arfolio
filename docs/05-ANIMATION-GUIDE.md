@@ -25,7 +25,15 @@ opacity + translateY 18px supaya tetap transform/opacity saja.
 ada yang mengubah variannya ke terlihat). Yang masih CSS + Intersection-
 Observer dan sengaja tidak dirombak: `CountUp`, `Marquee`, `Parallax`,
 `SpotlightCard`, `TiltCard`, `ScrollProgress`, `CursorDot`, `StickyStack`,
-`ScrollSweep`. Three.js BELUM dipakai — itu Fase 2.
+`ScrollSweep`.
+
+Three.js mulai dipakai 2026-12-08 (Fase 2, satu elemen): `SkillGlobe3D`
+di bagian Keahlian profile — globe wireframe emas + 10 logo mengorbit,
+bisa diseret & di-hover. Guardrail-nya wajib untuk elemen 3D berikutnya:
+three dimuat DINAMIS hanya saat bagian mendekati viewport (tidak masuk
+First Load JS), render berhenti saat di luar layar/tab tersembunyi,
+`prefers-reduced-motion` mematikan putaran otomatis, DPR maks 2, dan
+panggung berukuran tetap supaya tidak ada lompatan layout.
 
 Biaya terukur (build 2026-12-07, First Load JS): `/` showcase 120 → 162 kB
 (+42 kB), `/` profile 121 → 162 kB (+41 kB), shared tetap 103 kB.

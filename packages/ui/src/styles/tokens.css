@@ -684,103 +684,55 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
 }
 
 /* ------------------------------------------------------------------ *
- * SkillGlobe — satu tata surya untuk keahlian (halaman depan profil)
+ * SkillGlobe3D — globe wireframe 3D untuk keahlian (halaman depan profil)
  *
- * Enam kartu orbit yang sebentuk (semuanya 378px) terbaca sebagai
- * pengulangan, dan halaman depan jadi kembar dengan /skills sehingga
- * tautan "Selengkapnya" tidak memberi apa pun yang baru. Di sini satu
- * globe memuat logo yang paling mewakili, lalu pil kategori jadi jalan
- * ke rinciannya.
- *
- * Jari-jari lintasan adalah variabel supaya bisa mengecil di HP tanpa
- * menyentuh JS. Satuannya WAJIB panjang (rem) — persen diresolusi
- * terhadap induk berukuran 0 dan membuat ikon menumpuk di tengah.
+ * Globe emas berputar pelan (Three.js, dimuat dinamis saat mendekati
+ * viewport), 10 logo utama mengorbit di cincin miring, pil kategori di
+ * bawahnya jadi jalan ke rincian. Panggungnya berukuran tetap supaya
+ * tidak ada lompatan layout saat canvas muncul.
  * ------------------------------------------------------------------ */
 .globe-wrap {
   display: flex; flex-direction: column; align-items: center;
   gap: 1.6rem; padding-block: 0.25rem;
 }
-.orbit-stage.globe {
-  /* Dua lintasan (bukan tiga). Karena bidangnya DIMIRINGKAN (lihat `--tilt`),
-     jarak nyata antar-cincin di layar menyusut dengan faktor cos(tilt).
-     Maka aturannya: (r2 − r1) · cos(tilt) harus lebih besar dari diameter
-     ikon + margin. Di sini 5,0 · 0,643 = 3,2rem (51px) > ikon 2,0rem (32px)
-     + margin → ikon cincin dalam & luar tidak pernah bertabrakan. */
-  --stage: 20rem;
-  --globe-r1: 3.4rem;
-  --globe-r2: 8.8rem;
+.globe3d-stage {
+  position: relative; width: 100%;
+  height: clamp(340px, 58vw, 500px);
+  cursor: grab; touch-action: pan-y;
+  user-select: none; -webkit-user-select: none;
+  border-radius: 1rem; outline: none;
+  background: radial-gradient(ellipse 55% 60% at 50% 50%,
+    color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%);
 }
-@media (min-width: 640px) {
-  .orbit-stage.globe {
-    --stage: 21.9rem;
-    --globe-r1: 4.2rem;
-    --globe-r2: 9.8rem;
-  }
+.globe3d-stage:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
 }
-@media (min-width: 1024px) {
-  .orbit-stage.globe {
-    --stage: 24.8rem;
-    --globe-r1: 5.2rem;
-    --globe-r2: 11.2rem;
-  }
+.globe3d-stage.is-dragging { cursor: grabbing; }
+.globe3d-stage.is-hovering { cursor: pointer; }
+.globe3d-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  opacity: 0; transition: opacity 700ms var(--ease-out);
 }
-/* Inti globe: mark Rchibnu, bukan ikon kategori */
-.globe-hub {
-  width: 4.5rem; height: 4.5rem;
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg-elevated));
-  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 5%, transparent),
-              0 0 42px color-mix(in srgb, var(--accent) 16%, transparent);
+.globe3d-stage.is-ready .globe3d-canvas { opacity: 1; }
+.globe3d-tip {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  transform: translate(-50%, -140%);
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text); font-size: 0.75rem; line-height: 1;
+  padding: 0.35rem 0.65rem; border-radius: 999px;
+  opacity: 0; transition: opacity 180ms var(--ease-out);
+  pointer-events: none; white-space: nowrap;
 }
-/* Wajah satelit sedikit lebih besar supaya logonya terbaca, dan
-   logonya tidak diredupkan (TechIcon default opacity-80) — di globe
-   latarnya sudah gelap, meredupkan lagi membuatnya tenggelam.
-   Ukurannya dikecilkan di HP agar cincin tidak meluber keluar kartu. */
-.globe .orbit-face { width: 2.4rem; height: 2.4rem; }
-@media (min-width: 640px) { .globe .orbit-face { width: 2.7rem; height: 2.7rem; } }
-.globe .orbit-face img { opacity: 1; }
-
-/* --- Orbit 3D -------------------------------------------------------
-   Orbit datar (sekadar memutar) terasa rata. Di sini bidang orbitnya
-   DIMIRINGKAN (`rotateX`) sehingga lintasan jadi elips dan ikon benar-
-   benar lewat di depan lalu di belakang inti — bukan cuma berputar di
-   satu bidang layar.
-
-   Tiga hal yang membuatnya bekerja:
-   1. `.globe-3d` memberi `perspective`, jadi sisi jauh tampak mengecil.
-   2. Bidang miring butuh `transform-style: preserve-3d` supaya kedalaman
-      anak-anaknya tidak diratakan (kalau tidak, efek 3D hilang).
-   3. Tiap ikon dan inti diberi `rotateX` berlawanan arah (`--tilt` negatif)
-      agar tetap tegak menghadap layar — kalau tidak, ikonnya ikut tergepeng.
-
-   Sudut `--tilt` gampang disetel: makin besar, makin "mendongak". */
-.globe-3d { perspective: 1200px; perspective-origin: 50% 50%; }
-.orbit-stage.globe {
-  --tilt: 55deg;
-  height: calc(var(--stage) * 0.74);
-  transform: rotateX(var(--tilt));
-  transform-style: preserve-3d;
+.globe3d-hint {
+  position: absolute; left: 0; right: 0; bottom: 0.25rem; z-index: 2;
+  text-align: center; font-size: 0.72rem; letter-spacing: 0.04em;
+  color: var(--text-muted); opacity: 0.75; pointer-events: none;
 }
-/* Pembungkus satelit JUGA harus preserve-3d. Tanpa ini, kedalaman anaknya
-   diratakan ke bidang satelit yang sedang miring — akibatnya ikon ikut
-   tergepeng (terukur 42x13px) walau sudah diberi rotateX penyeimbang. */
-.globe .orbit-sat { transform-style: preserve-3d; }
-.globe .orbit-face {
-  transform: translate(-50%, -50%) rotate(calc(var(--dir) * -1 * var(--a)))
-             rotateX(calc(-1 * var(--tilt)));
-  animation-name: globe-spin-rev;
-}
-.globe .orbit-hub {
-  transform: translate(-50%, -50%) rotateX(calc(-1 * var(--tilt)));
-}
-@keyframes globe-spin-rev {
-  from { transform: translate(-50%, -50%) rotate(calc(var(--dir) * -1 * (var(--a) + 0deg))) rotateX(calc(-1 * var(--tilt))); }
-  to   { transform: translate(-50%, -50%) rotate(calc(var(--dir) * -1 * (var(--a) + 360deg))) rotateX(calc(-1 * var(--tilt))); }
-}
-/* Gerak dimatikan: ikon tetap tersusun rapi di bidang miringnya.
-   (Perlu ditulis ulang di sini karena selektor `.globe .orbit-face` lebih
-   spesifik daripada aturan reduced-motion umum di atas.) */
-@media (prefers-reduced-motion: reduce) {
-  .globe .orbit-sat, .globe .orbit-face { animation: none; }
+.globe3d-fallback {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; text-align: center; margin: 0; padding: 1rem;
+  color: var(--text-muted); font-size: 0.875rem;
 }
 
 /* Pil kategori — "isi" yang menaut ke rincian per kategori */

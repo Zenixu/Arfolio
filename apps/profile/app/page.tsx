@@ -4,7 +4,7 @@ import {
   SectionHeading, Reveal, Button, Tag, ProfileCard, SocialLinks,
   SpotlightCard, Marquee, TechStack, CountUp, CertificateDeck, CrossLink,
   GitHub, Instagram, Mail, WhatsApp, Trophy, Briefcase, MapPin, Quote,
-  Parallax, TextReveal, RchibnuMark, VideoBanner, SkillGlobe, GitHubHeatmap,
+  Parallax, TextReveal, RchibnuMark, VideoBanner, SkillGlobe3D, GitHubHeatmap,
   MagneticButton, ConstellationField,
 } from "@arufolio/ui";
 
@@ -289,7 +289,7 @@ export default function ProfileHome() {
           description="Yang saya pakai sehari-hari untuk membangun aplikasi."
           action={<Button href="/skills" variant="link">Selengkapnya</Button>}
         />
-        <SkillGlobe groups={skills.groups} />
+        <SkillGlobe3D groups={skills.groups} />
       </section>
 
       {/* ═══════════════════════ KREDENSIAL ═══════════════════════

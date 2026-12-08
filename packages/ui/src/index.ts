@@ -28,7 +28,7 @@ export { CertificateDeck } from "./components/CertificateDeck";
 export { ProfileCard } from "./components/ProfileCard";
 export { CrossLink } from "./components/CrossLink";
 export { SkillOrbit } from "./components/SkillOrbit";
-export { SkillGlobe } from "./components/SkillGlobe";
+export { SkillGlobe3D } from "./components/SkillGlobe3D";
 export { Ouroboros } from "./components/Ouroboros";
 export { ConstellationField } from "./components/Constellation";
 export { WorkStage } from "./components/WorkStage";

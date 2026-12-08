@@ -10,6 +10,7 @@
 | Bahasa | **TypeScript** | Aman, DX baik |
 | Styling | **Tailwind CSS v4** + CSS variables | Cepat, konsisten dengan design token |
 | Animasi | **motion 15.0.1** (penerus Framer Motion) + CSS | Lihat `05-ANIMATION-GUIDE.md` |
+| 3D | **three 0.187** (lazy-load, satu elemen) | `SkillGlobe3D` di Keahlian profile; tidak masuk First Load JS |
 | Konten | **MDX** (case study) + JSON (data) | Fleksibel, tetap versioned di repo |
 | Monorepo | **pnpm workspaces** (+ Turborepo opsional) | Berbagi `ui` & `data` |
 | Hosting | **Vercel** (2 project) | Deploy otomatis, gratis SSL |

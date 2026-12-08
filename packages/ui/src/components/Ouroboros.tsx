@@ -7,7 +7,7 @@ import { AruthtaleMark } from "./Logo";
  *
  * Tech stack sebagai SATU cincin yang berputar tanpa ujung — ulang tak
  * berkesudahan, bukan deretan yang berhenti di tepi. Ini bukan gaya baru yang
- * ditempel: halaman ini sudah punya bahasa "orbit" (SkillOrbit, SkillGlobe),
+ * ditempel: halaman ini sudah punya bahasa "orbit" (SkillOrbit, globe 3D),
  * jadi cincin ini memakai mesin yang sama (putar pembungkus + rotasi-balik isi
  * supaya logo tidak ikut miring).
  *
