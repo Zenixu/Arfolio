@@ -1535,24 +1535,33 @@ a.vault-item:hover .vault-item__title { color: var(--accent); }
    menyalakan satu rasi di tepi layar, di belakang konten. Garisnya digambar
    pelan, bintangnya menyala berurutan, dan satu bintang per rasi bersinar
    (halo + flare + denyut pelan). Tanpa nama — hanya jalurnya.
-   Lapisan fixed di z-0; konten halaman dibungkus relative z-10. */
+   Lapisan fixed di z-0; konten halaman dibungkus relative z-10.
+   Di HP rasi tetap tampil: lebih kecil, sedikit menjorok keluar tepi layar,
+   dan lebih redup supaya tidak melawan teks. Di desktop (>=1024px) ukuran
+   penuh di margin kiri/kanan. */
 .constellation-field {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  display: none;
+  overflow: hidden;
 }
-@media (min-width: 1024px) { .constellation-field { display: block; } }
 .constellation-field__slot {
-  position: absolute; width: 13rem; height: 13rem;
+  position: absolute; width: 10rem; height: 10rem;
 }
-.constellation-field__slot.is-left { left: 1.25rem; }
-.constellation-field__slot.is-right { right: 1.25rem; }
+.constellation-field__slot.is-left { left: -1.25rem; }
+.constellation-field__slot.is-right { right: -1.25rem; }
+@media (min-width: 1024px) {
+  .constellation-field__slot { width: 13rem; height: 13rem; }
+  .constellation-field__slot.is-left { left: 1.25rem; }
+  .constellation-field__slot.is-right { right: 1.25rem; }
+}
 @media (min-width: 1280px) {
   .constellation-field__slot.is-left { left: 2.5rem; }
   .constellation-field__slot.is-right { right: 2.5rem; }
 }
-/* Satu rasi: meredup saat zonanya tidak aktif, menyala saat aktif. */
+/* Satu rasi: meredup saat zonanya tidak aktif, menyala saat aktif.
+   Di HP opacity aktif lebih rendah (di belakang teks), desktop penuh. */
 .constellation { width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity .6s var(--ease-out); }
-.constellation.is-active { opacity: 1; }
+.constellation.is-active { opacity: .65; }
+@media (min-width: 1024px) { .constellation.is-active { opacity: 1; } }
 /* Jalur: digambar dari dashoffset penuh ke nol (pathLength=100 di SVG). */
 .constellation__line {
   fill: none; stroke: rgba(217, 164, 65, 0.5); stroke-width: 1;
