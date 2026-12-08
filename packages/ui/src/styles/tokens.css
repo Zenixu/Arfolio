@@ -479,16 +479,39 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
 .marquee__fade--r { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
 @media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
 
-/* Kursor kustom: titik kecil yang mengikuti (hanya perangkat ber-gerak & layar besar) */
+/* Kursor kustom: titik kecil yang mengikuti; saat menyentuh tombol/konten
+   interaktif berubah jadi bintang bercahaya redup (sejalan rasi bintang).
+   Hanya perangkat ber-gerak & layar besar. */
 .cursor-dot {
   position: fixed; top: 0; left: 0; z-index: var(--z-overlay);
-  width: 8px; height: 8px; border-radius: 999px;
-  background: var(--accent); pointer-events: none;
-  mix-blend-mode: difference;
-  transition: width 180ms var(--ease-out), height 180ms var(--ease-out), opacity 200ms;
+  width: 0; height: 0; pointer-events: none;
   will-change: transform;
 }
-.cursor-dot--lg { width: 44px; height: 44px; background: color-mix(in srgb, var(--accent) 40%, transparent); }
+.cursor-dot__core {
+  position: absolute; left: 0; top: 0;
+  width: 8px; height: 8px; border-radius: 999px;
+  background: var(--accent); mix-blend-mode: difference;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 220ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.cursor-dot__glow {
+  position: absolute; left: 0; top: 0;
+  width: 76px; height: 76px; border-radius: 999px;
+  background: radial-gradient(circle, rgba(217, 164, 65, .30) 0%, rgba(217, 164, 65, .12) 45%, transparent 70%);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.55);
+  transition: transform 300ms var(--ease-out), opacity 260ms var(--ease-out);
+}
+.cursor-dot__star {
+  position: absolute; left: 0; top: 0;
+  width: 30px; height: 30px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.35) rotate(-35deg);
+  transition: transform 320ms var(--ease-out), opacity 240ms var(--ease-out);
+}
+.cursor-dot--star .cursor-dot__core { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+.cursor-dot--star .cursor-dot__glow { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cursor-dot--star .cursor-dot__star { opacity: .88; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
 @media (hover: none), (max-width: 900px) { .cursor-dot { display: none; } }
 @media (prefers-reduced-motion: reduce) { .cursor-dot { display: none; } }
 

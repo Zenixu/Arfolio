@@ -89,7 +89,10 @@ export function ScrollProgress() {
 }
 
 /* ------------------------------------------------------------------ *
- * CursorDot — titik kursor yang membesar saat melewati elemen interaktif.
+ * CursorDot — titik kursor; saat menyentuh elemen interaktif (tombol,
+ * tautan, konten yang bisa diklik) berubah jadi bintang kecil bercahaya,
+ * sejalan dengan rasi bintang di tepi halaman. Cahayanya redup supaya
+ * enak dipandang dan tidak menutupi teks.
  * Dimatikan otomatis di perangkat sentuh & saat reduced-motion.
  * ------------------------------------------------------------------ */
 export function CursorDot() {
@@ -101,13 +104,15 @@ export function CursorDot() {
     let x = window.innerWidth / 2, y = window.innerHeight / 2, cx = x, cy = y, raf = 0;
     const loop = () => {
       cx += (x - cx) * 0.18; cy += (y - cy) * 0.18;
-      el.style.transform = `translate3d(${cx - 4}px, ${cy - 4}px, 0)`;
+      el.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
       raf = requestAnimationFrame(loop);
     };
     const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; };
     const over = (e: PointerEvent) => {
-      const t = (e.target as HTMLElement)?.closest?.("a,button,[data-cursor]");
-      el.classList.toggle("cursor-dot--lg", Boolean(t));
+      const t = (e.target as HTMLElement)?.closest?.(
+        "a,button,[data-cursor],[role='button'],input,select,textarea,summary",
+      );
+      el.classList.toggle("cursor-dot--star", Boolean(t));
     };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerover", over, { passive: true });
@@ -118,7 +123,25 @@ export function CursorDot() {
       cancelAnimationFrame(raf);
     };
   }, []);
-  return <div ref={ref} className="cursor-dot" aria-hidden="true" />;
+  return (
+    <div ref={ref} className="cursor-dot" aria-hidden="true">
+      <span className="cursor-dot__glow" />
+      <svg className="cursor-dot__star" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <radialGradient id="cursor-star-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#F5E9C8" />
+            <stop offset="55%" stopColor="#E8BE6E" />
+            <stop offset="100%" stopColor="#D9A441" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M12 1 C12.8 7.5 16.5 11.2 23 12 C16.5 12.8 12.8 16.5 12 23 C11.2 16.5 7.5 12.8 1 12 C7.5 11.2 11.2 7.5 12 1 Z"
+          fill="url(#cursor-star-grad)"
+        />
+      </svg>
+      <span className="cursor-dot__core" />
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ *
