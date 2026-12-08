@@ -548,15 +548,11 @@ export function SkillGlobe3D({
         aria-label={`Globe 3D berisi logo ${featured.map((f) => f.name).join(", ")}. Seret atau gunakan tombol panah untuk memutar.`}
       >
         <div ref={tipRef} className="globe3d-tip" aria-hidden="true" />
-        {failed ? (
+        {failed && (
           <p className="globe3d-fallback">
             Globe 3D tidak tersedia di perangkat ini — rincian teknologinya
             tetap bisa dilihat per kategori di bawah.
           </p>
-        ) : (
-          <span className="globe3d-hint" aria-hidden="true">
-            seret untuk memutar · arahkan kursor ke logo
-          </span>
         )}
       </div>
 
