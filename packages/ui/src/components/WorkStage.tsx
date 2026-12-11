@@ -124,11 +124,6 @@ export function WorkStage({
               </span>
             </span>
           </div>
-
-          {/* Garis progres: menunjukkan posisi di dalam bagian. */}
-          <div className="work-stage__progress" aria-hidden="true">
-            <span style={{ transform: `scaleX(${total ? (active + 1) / total : 0})` }} />
-          </div>
         </div>
 
         {/* ── Daftar: dibaca sambil panggung menempel ── */}

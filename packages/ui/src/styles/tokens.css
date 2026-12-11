@@ -1636,7 +1636,7 @@ a.vault-item:hover .vault-item__title { color: var(--accent); }
 
 .work-stage__screen-col { position: relative; min-width: 0; }
 
-/* Pembungkus sticky. Tingginya = tinggi isi (layar + progres). */
+/* Pembungkus sticky. Tingginya = tinggi layar. */
 .work-stage__screen {
   position: sticky;
   top: clamp(5rem, 12vh, 7.5rem);
@@ -1689,18 +1689,6 @@ a.vault-item:hover .vault-item__title { color: var(--accent); }
 .work-stage__caption-meta {
   font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em;
   text-transform: uppercase; color: rgba(255,255,255,.72);
-}
-
-/* Garis progres di bawah layar. */
-.work-stage__progress {
-  margin-top: .85rem; height: 2px; width: 100%;
-  background: var(--border); border-radius: 999px; overflow: hidden;
-}
-.work-stage__progress > span {
-  display: block; height: 100%; width: 100%;
-  transform-origin: left;
-  background: var(--accent);
-  transition: transform .5s var(--ease-out);
 }
 
 /* ── Daftar baris ── */
