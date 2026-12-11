@@ -10,7 +10,6 @@ import { Mark } from "./Logo";
  * - Brand memakai wordmark bergaya: inisial dalam kotak + nama mono.
  * - Di layar kecil, nav horizontal diganti panel menu (hamburger) yang
  *   dianimasikan masuk, lengkap dengan ikon sosial.
- * - Bilah kemajuan baca dirapel di sini lewat ScrollProgress (dipasang di layout).
  */
 export function Navbar({
   brand, links, homeHref = "/", right, socials, crossLink, site = "showcase",

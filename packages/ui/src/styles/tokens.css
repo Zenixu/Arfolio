@@ -482,14 +482,6 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
   .crosslink { max-width: 100%; width: 100%; }
 }
 
-/* Garis atas berjalan (scroll progress) */
-.progress-bar {
-  position: fixed; top: 0; left: 0; height: 2px; z-index: var(--z-overlay);
-  background: var(--accent);
-  transform-origin: left; transform: scaleX(0);
-  transition: transform 90ms linear;
-}
-
 /* Marquee logo teknologi */
 .marquee { position: relative; overflow: hidden; }
 .marquee__track { display: flex; width: max-content; animation: marquee-x var(--marquee-dur, 38s) linear infinite; }

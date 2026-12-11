@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { sites, nav, websiteSchema, serviceSchema, socialSameAs } from "@arufolio/config";
 import {
-  Navbar, Footer, ThemeToggle, ScrollProgress, CursorDot, JsonLd,
+  Navbar, Footer, ThemeToggle, CursorDot, JsonLd,
   GitHub, Instagram, Mail, WhatsApp, waLink,
 } from "@arufolio/ui";
 import { aruthtale } from "@arufolio/data";
@@ -112,7 +112,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Lompat ke konten
         </a>
 
-        <ScrollProgress />
         <CursorDot />
 
         <Navbar

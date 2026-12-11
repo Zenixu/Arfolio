@@ -61,34 +61,6 @@ export function SpotlightCard({
 }
 
 /* ------------------------------------------------------------------ *
- * ScrollProgress — garis kemajuan baca di paling atas.
- * ------------------------------------------------------------------ */
-export function ScrollProgress() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      const p = h > 0 ? Math.min(1, window.scrollY / h) : 0;
-      el.style.transform = `scaleX(${p})`;
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-  return <div ref={ref} className="progress-bar" aria-hidden="true" />;
-}
-
-/* ------------------------------------------------------------------ *
  * CursorDot — titik kursor; saat menyentuh elemen interaktif (tombol,
  * tautan, konten yang bisa diklik) berubah jadi bintang kecil bercahaya,
  * sejalan dengan rasi bintang di tepi halaman. Cahayanya redup supaya

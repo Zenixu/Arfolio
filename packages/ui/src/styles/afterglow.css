@@ -103,8 +103,7 @@
   background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%),
               color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%);
 }
-[data-site="profile"] .skill-bar > i,
-[data-site="profile"] .progress-bar {
+[data-site="profile"] .skill-bar > i {
   background: linear-gradient(90deg, var(--accent), var(--wisteria));
 }
 [data-site="profile"] .grad-text {

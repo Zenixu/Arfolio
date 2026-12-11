@@ -39,7 +39,7 @@ export { SocialLinks, TechList, type Social } from "./components/SocialLinks";
 
 /* Gerak & interaksi */
 export {
-  SpotlightCard, ScrollProgress, CursorDot, Marquee,
+  SpotlightCard, CursorDot, Marquee,
   CountUp, TiltCard, SkillBar, useInView, useScrollY,
   Parallax, TextReveal, StickyStack, ScrollTicker, ScrollSweep,
 } from "./components/Motion";
