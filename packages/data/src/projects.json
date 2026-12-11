@@ -104,10 +104,12 @@
   ],
   "featured": true,
   "thumbnail": "/images/projects/arplication/thumb.webp",
-  "gallery": [],
+  "gallery": [
+   "/images/projects/arplication/phone.webp"
+  ],
   "links": {
    "live": null,
-   "repo": "https://github.com/Aruthtale/Arplication"
+   "repo": "https://github.com/Aruthtales/Arplication"
   },
   "metrics": [
    {
@@ -122,7 +124,7 @@
   "highlights": [
    "Arloader — downloader media (TikTok, YouTube, Instagram, Spotify, X, Pinterest) tanpa watermark, 100% on-device.",
    "ArNote — catatan local-first dengan pencarian penuh dan widget home-screen Android.",
-   "Ardoro — pendamping fokus Pomodoro (dalam pengembangan).",
+   "Ardoro — pendamping fokus Pomodoro; ArMusic & ArMaps sebagai modul tambahan.",
    "Design system \"Neon Protocol\" dengan aksen Mint & Coral."
   ],
   "body": "content/work/arplication.mdx"
