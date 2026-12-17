@@ -21,10 +21,11 @@ export default function WorkPage() {
         eyebrow="Portofolio"
         title={<>Karya <span className="text-[var(--accent)]">aruthtale</span></>}
         description="Aplikasi, platform, dan alat yang sudah selesai. Tiap baris mencantumkan peran, stack, dan hasil yang bisa diperiksa."
+        className="mb-8"
       />
 
       {/* Ringkasan angka */}
-      <div className="mb-14 grid grid-cols-2 gap-x-8 gap-y-8 border-y border-[var(--border)] py-9 sm:grid-cols-4">
+      <div className="mb-8 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-[var(--border)] py-6 sm:grid-cols-4">
         <div>
           <dd className="font-mono text-[clamp(1.6rem,3vw,2.2rem)] font-medium leading-none tracking-tight">
             <CountUp to={projects.length} />

@@ -140,7 +140,10 @@ body::after {
    halaman dalam (Kontak/Karya/Lab) mulai ~157 px dari tepi atas layar HP —
    terasa seperti ada ruang kosong yang hilang. Spesifisitas (0,2,1) mengalahkan
    `.section` (0,1,0), jadi tidak perlu `!important`. */
-main > .section:first-child { padding-top: clamp(28px, 4.5vh, 56px); }
+/* Pembungkus PageTransition (template.tsx) membuat section bukan anak
+   langsung <main>, jadi selektornya menembus satu lapis div. */
+main > .section:first-child,
+main > div > .section:first-child { padding-top: clamp(28px, 4.5vh, 56px); }
 
 /* Grid editorial 12 kolom — dipakai untuk memecah simetri */
 .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
