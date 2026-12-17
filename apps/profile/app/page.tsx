@@ -4,7 +4,7 @@ import {
   SectionHeading, Reveal, Button, Tag, ProfileCard, SocialLinks,
   SpotlightCard, Marquee, TechStack, CountUp, CertificateDeck, CrossLink,
   GitHub, Instagram, Mail, WhatsApp, Trophy, Briefcase, MapPin, Quote,
-  Parallax, TextReveal, RchibnuMark, VideoBanner, SkillGlobe3D, GitHubHeatmap,
+  Parallax, TextReveal, VideoBanner, SkillGlobe3D, GitHubHeatmap,
   MagneticButton, ConstellationField,
 } from "@arufolio/ui";
 
@@ -248,8 +248,26 @@ export default function ProfileHome() {
         <div className="grid-12">
           <Reveal className="col-span-12 lg:col-span-5">
             <div className="lg:sticky lg:top-28">
-              <RchibnuMark size={52} />
-              <Quote size={26} className="mt-6 text-[var(--accent)] opacity-60" />
+              {/* Emblem IR versi penuh — pasangan tampilan besar dari mark
+                  ring di header. Latar navy aslinya dibuang jadi transparan
+                  supaya menyatu dengan latar situs. */}
+              <div className="relative mx-auto w-52 sm:w-60 lg:mx-0">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 -z-10 scale-110 rounded-full opacity-60 blur-3xl"
+                  style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--wisteria) 32%, transparent), transparent 70%)" }}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logos/rchibnu-emblem.webp"
+                  alt="Emblem IR RchIbnu"
+                  width={601}
+                  height={860}
+                  loading="lazy"
+                  className="h-auto w-full"
+                />
+              </div>
+              <Quote size={26} className="mt-8 text-[var(--accent)] opacity-60" />
               <p className="pull-quote mt-5">{theme.tagline}</p>
             </div>
           </Reveal>
