@@ -270,6 +270,8 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
   const [listMode, setListMode] = useState(false);
   const [active, setActive] = useState(0);
   const [focused, setFocused] = useState<number | null>(null);
+  const listModeRef = useRef(false);
+  listModeRef.current = listMode;
 
   // Keadaan gerak disimpan di ref agar loop render tidak memicu re-render.
   const motion = useRef({
@@ -640,6 +642,7 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
         raf = requestAnimationFrame(frame);
         const dt = Math.min(0.08, (now - last) / 1000);
         last = now;
+        if (listModeRef.current) return; // List view: tidak perlu render 3D
         const t = (now - clockStart) / 1000;
         const m = motion.current;
 
@@ -766,13 +769,16 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
     <div>
       <div
         ref={stageRef}
-        tabIndex={0}
-        role="application"
-        aria-label="Koridor proyek luar angkasa. Scroll atau seret untuk berjalan, klik panel untuk fokus, Enter untuk membuka detail."
+        tabIndex={showCorridor ? 0 : -1}
+        role={showCorridor ? "application" : undefined}
+        aria-label={
+          showCorridor
+            ? "Koridor proyek luar angkasa. Scroll atau seret untuk berjalan, klik panel untuk fokus, Enter untuk membuka detail."
+            : undefined
+        }
         className={cn(
           "relative w-full touch-pan-y overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[#04060c] shadow-[var(--shadow-lift)] outline-none",
-          "aspect-[4/5] sm:aspect-[16/10]",
-          showCorridor && "cursor-grab active:cursor-grabbing",
+          showCorridor && "aspect-[4/5] cursor-grab active:cursor-grabbing sm:aspect-[16/10]",
         )}
       >
         <canvas
@@ -784,15 +790,37 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
           aria-hidden="true"
         />
 
-        {/* Daftar proyek: fallback server-side, List view, & reduced-motion */}
+        {/* Daftar proyek: fallback server-side, List view, & reduced-motion.
+            Mengalir mengikuti halaman (tanpa scrollbar dalam) dan ringkas:
+            ringkasan maks 2 baris supaya grid tidak menjulang. */}
         {!showCorridor && (
-          <div className="absolute inset-0 overflow-y-auto p-4 sm:p-6">
+          <div className="relative p-4 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <p className="font-mono text-[0.65rem] tracking-[0.16em] text-cyan-300">
+                {projects.length} PROYEK UNGGULAN
+              </p>
+              {ready && !failed ? (
+                <button
+                  type="button"
+                  onClick={() => setListMode(false)}
+                  className="rounded-full border border-white/20 bg-black/40 px-3.5 py-2 font-mono text-[0.65rem] font-semibold tracking-[0.12em] text-white transition-colors hover:border-cyan-300/60"
+                >
+                  KORIDOR
+                </button>
+              ) : (
+                !failed && (
+                  <span className="font-mono text-[0.65rem] tracking-[0.12em] text-slate-400">
+                    MEMUAT KORIDOR…
+                  </span>
+                )
+              )}
+            </div>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((p, i) => (
                 <li key={p.slug}>
                   <a
                     href={`/work/${p.slug}`}
-                    className="group block overflow-hidden rounded-xl border border-white/12 bg-white/[0.04] transition-colors hover:border-cyan-300/50"
+                    className="group block h-full overflow-hidden rounded-xl border border-white/12 bg-white/[0.04] transition-colors hover:border-cyan-300/50"
                   >
                     {p.thumbnail && (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -800,20 +828,31 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
                         src={p.thumbnail}
                         alt={`Tangkapan layar ${p.title}`}
                         loading="lazy"
+                        decoding="async"
+                        width={1280}
+                        height={720}
                         className="aspect-[16/9] w-full object-cover"
                       />
                     )}
-                    <span className="block p-4">
+                    <span className="block p-3.5">
                       <span className="font-mono text-[0.65rem] tracking-[0.14em] text-cyan-300">
                         {String(i + 1).padStart(2, "0")} · {(p.category || "project").toUpperCase()}
                       </span>
-                      <span className="mt-1 block font-display text-lg font-semibold text-white">
+                      <span className="mt-0.5 block font-display text-base font-semibold text-white">
                         {p.title}
                       </span>
-                      <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-slate-300">
+                      <span
+                        className="mt-1 text-[0.8rem] leading-relaxed text-slate-300"
+                        style={{
+                          display: "-webkit-box",
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                        }}
+                      >
                         {p.summary}
                       </span>
-                      <span className="mt-2 block font-mono text-[0.65rem] tracking-wide text-[#c9a063]">
+                      <span className="mt-2 block truncate font-mono text-[0.65rem] tracking-wide text-[#c9a063]">
                         {p.tags.slice(0, 4).join("  ·  ")}
                       </span>
                     </span>
@@ -824,60 +863,62 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
           </div>
         )}
 
-        {/* HUD */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-4 pt-14 sm:p-5 sm:pt-16">
-          <div className="min-w-0">
-            <p className="font-mono text-[0.65rem] tracking-[0.16em] text-cyan-300">
-              {String((focused ?? active) + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
-              {focused !== null ? " · FOKUS" : ""}
-            </p>
-            <p className="truncate font-display text-xl font-semibold text-white sm:text-2xl">
-              {current?.title}
-            </p>
-            <p className="mt-0.5 hidden text-xs text-slate-300 sm:block">
-              {focused !== null
-                ? "Klik panel lagi atau tombol Buka detail untuk masuk."
-                : "Scroll / seret untuk berjalan · klik panel untuk fokus"}
-            </p>
-          </div>
-          <div
-            className="pointer-events-auto flex shrink-0 items-center gap-2"
-            onPointerDown={(ev) => ev.stopPropagation()}
-          >
-            {focused !== null && current && (
-              <a
-                href={`/work/${current.slug}`}
-                className="rounded-full border border-[#c9a063] bg-[#c9a063]/15 px-3.5 py-2 font-mono text-[0.65rem] font-semibold tracking-[0.12em] text-[#e8cf9e] backdrop-blur transition-colors hover:bg-[#c9a063]/30"
+        {/* HUD koridor */}
+        {showCorridor && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-4 pt-14 sm:p-5 sm:pt-16">
+            <div className="min-w-0">
+              <p className="font-mono text-[0.65rem] tracking-[0.16em] text-cyan-300">
+                {String((focused ?? active) + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+                {focused !== null ? " · FOKUS" : ""}
+              </p>
+              <p className="truncate font-display text-xl font-semibold text-white sm:text-2xl">
+                {current?.title}
+              </p>
+              <p className="mt-0.5 hidden text-xs text-slate-300 sm:block">
+                {focused !== null
+                  ? "Klik panel lagi atau tombol Buka detail untuk masuk."
+                  : "Scroll / seret untuk berjalan · klik panel untuk fokus"}
+              </p>
+            </div>
+            <div
+              className="pointer-events-auto flex shrink-0 items-center gap-2"
+              onPointerDown={(ev) => ev.stopPropagation()}
+            >
+              {focused !== null && current && (
+                <a
+                  href={`/work/${current.slug}`}
+                  className="rounded-full border border-[#c9a063] bg-[#c9a063]/15 px-3.5 py-2 font-mono text-[0.65rem] font-semibold tracking-[0.12em] text-[#e8cf9e] backdrop-blur transition-colors hover:bg-[#c9a063]/30"
+                >
+                  BUKA DETAIL
+                </a>
+              )}
+              <button
+                type="button"
+                aria-label="Proyek sebelumnya"
+                onClick={() => walkTo(panelAngle(clamp(active - 1, 0, projects.length - 1)))}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur transition-colors hover:border-cyan-300/60"
               >
-                BUKA DETAIL
-              </a>
-            )}
-            <button
-              type="button"
-              aria-label="Proyek sebelumnya"
-              onClick={() => walkTo(panelAngle(clamp(active - 1, 0, projects.length - 1)))}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur transition-colors hover:border-cyan-300/60"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              aria-label="Proyek berikutnya"
-              onClick={() => walkTo(panelAngle(clamp(active + 1, 0, projects.length - 1)))}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur transition-colors hover:border-cyan-300/60"
-            >
-              ›
-            </button>
-            <button
-              type="button"
-              onClick={() => setListMode((v) => !v)}
-              aria-pressed={listMode}
-              className="rounded-full border border-white/20 bg-black/40 px-3.5 py-2 font-mono text-[0.65rem] font-semibold tracking-[0.12em] text-white backdrop-blur transition-colors hover:border-cyan-300/60"
-            >
-              {listMode ? "KORIDOR" : "LIST"}
-            </button>
+                ‹
+              </button>
+              <button
+                type="button"
+                aria-label="Proyek berikutnya"
+                onClick={() => walkTo(panelAngle(clamp(active + 1, 0, projects.length - 1)))}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur transition-colors hover:border-cyan-300/60"
+              >
+                ›
+              </button>
+              <button
+                type="button"
+                onClick={() => setListMode(true)}
+                aria-pressed={listMode}
+                className="rounded-full border border-white/20 bg-black/40 px-3.5 py-2 font-mono text-[0.65rem] font-semibold tracking-[0.12em] text-white backdrop-blur transition-colors hover:border-cyan-300/60"
+              >
+                LIST
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
       <p className="mt-3 text-center font-mono text-[0.65rem] tracking-[0.14em] text-[var(--text-muted)]">
         KORIDOR ANTARIKSA · {projects.length} PROYEK UNGGULAN · SEMUA KARYA DI HALAMAN WORK
