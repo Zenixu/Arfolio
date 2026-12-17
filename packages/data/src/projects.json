@@ -168,37 +168,47 @@
   "body": "content/work/routinezie.mdx"
  },
  {
-  "slug": "arverz",
+  "slug": "arwatcher",
   "type": "project",
-  "title": "Arverz (AruthtaleWA)",
-  "summary": "Asisten pengembang & otomasi Linux berbasis WhatsApp untuk Arch Linux/EndeavourOS + KDE Plasma Wayland. Berjalan sebagai background service.",
+  "title": "ArWatcher",
+  "summary": "Aplikasi nonton bareng privat: satu video diputar sinkron untuk semua penonton di room, host mengendalikan playback, lengkap dengan chat real-time dan penanda momen. Mendukung upload video lokal dan YouTube.",
   "year": 2026,
   "role": "Creator & Developer",
   "duration": "berjalan",
-  "category": "automation",
+  "category": "application",
   "tags": [
-   "Node.js",
-   "WhatsApp",
-   "Google Gemini",
-   "OpenRouter",
-   "Firebase",
-   "systemd"
+   "Next.js",
+   "Socket.IO",
+   "PostgreSQL",
+   "YouTube IFrame API",
+   "Google OAuth",
+   "Cloudflare Tunnel"
   ],
   "featured": true,
-  "thumbnail": "/images/projects/arverz/thumb.webp",
+  "thumbnail": "/images/projects/arwatcher/thumb.webp",
   "gallery": [],
   "links": {
-   "live": null,
-   "repo": "https://github.com/Aruthtale/AruthtaleWA"
+   "live": "https://arwatcher.aruthtales.my.id",
+   "repo": "https://github.com/Zenixu/ArWatcher"
   },
-  "metrics": [],
-  "highlights": [
-   "Multi-model AI: Gemini 1.5 Pro dengan fallback otomatis ke OpenRouter (Qwen/DeepSeek).",
-   "Otomasi screenshot (grim), idle monitoring (KDE DBus), resource watcher CPU/RAM.",
-   "System health check & keamanan via whitelist nomor pemilik.",
-   "Terintegrasi systemd user service + penyimpanan Firebase Firestore."
+  "metrics": [
+   {
+    "value": 3,
+    "label": "GiB batas upload lokal"
+   },
+   {
+    "value": 54,
+    "label": "tes unit"
+   }
   ],
-  "body": "content/work/arverz.mdx"
+  "highlights": [
+   "Playback sinkron real-time via Socket.IO — play, pause, dan seek host diikuti semua penonton di room.",
+   "Chat dalam room dan penanda momen bertimestamp untuk menandai adegan penting.",
+   "Dua sumber video: upload lokal (MP4/WebM/MKV, maks 3 GiB, kedaluwarsa 3 jam) dan YouTube via IFrame API, satu control bar yang sama.",
+   "Tutorial coach-mark bertahap untuk host dan tamu, plus halaman /panduan per bab.",
+   "Berjalan dari laptop sendiri dan dipublikasikan lewat Cloudflare Tunnel; login Google dan room publik/privat dengan kode undangan."
+  ],
+  "body": "content/work/arwatcher.mdx"
  },
  {
   "slug": "loketkita",
@@ -231,6 +241,39 @@
    "Skema database Supabase PostgreSQL production-ready dengan kolom JSONB untuk addon."
   ],
   "body": "content/work/loketkita.mdx"
+ },
+ {
+  "slug": "arverz",
+  "type": "project",
+  "title": "Arverz (AruthtaleWA)",
+  "summary": "Asisten pengembang & otomasi Linux berbasis WhatsApp untuk Arch Linux/EndeavourOS + KDE Plasma Wayland. Berjalan sebagai background service.",
+  "year": 2026,
+  "role": "Creator & Developer",
+  "duration": "berjalan",
+  "category": "automation",
+  "tags": [
+   "Node.js",
+   "WhatsApp",
+   "Google Gemini",
+   "OpenRouter",
+   "Firebase",
+   "systemd"
+  ],
+  "featured": false,
+  "thumbnail": "/images/projects/arverz/thumb.webp",
+  "gallery": [],
+  "links": {
+   "live": null,
+   "repo": "https://github.com/Aruthtale/AruthtaleWA"
+  },
+  "metrics": [],
+  "highlights": [
+   "Multi-model AI: Gemini 1.5 Pro dengan fallback otomatis ke OpenRouter (Qwen/DeepSeek).",
+   "Otomasi screenshot (grim), idle monitoring (KDE DBus), resource watcher CPU/RAM.",
+   "System health check & keamanan via whitelist nomor pemilik.",
+   "Terintegrasi systemd user service + penyimpanan Firebase Firestore."
+  ],
+  "body": "content/work/arverz.mdx"
  },
  {
   "slug": "rhea",
