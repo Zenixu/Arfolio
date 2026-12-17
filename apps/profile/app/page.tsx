@@ -3,16 +3,10 @@ import { waLink } from "@arufolio/ui";
 import {
   SectionHeading, Reveal, Button, Tag, ProfileCard, SocialLinks,
   SpotlightCard, Marquee, TechStack, CountUp, CertificateDeck, CrossLink,
-  GitHub, Instagram, Mail, WhatsApp, Trophy, Briefcase, MapPin, Quote,
+  GitHub, Instagram, Mail, WhatsApp, Trophy, Briefcase, MapPin,
   Parallax, TextReveal, VideoBanner, SkillGlobe3D, GitHubHeatmap,
   MagneticButton, ConstellationField,
 } from "@arufolio/ui";
-
-/** Warna tiap tahap tema — urutan senja dari gelap ke terang. */
-const THEME_COLORS: Record<string, string> = {
-  Indigo: "#6366F1", Wisteria: "#B79CE0", Fox: "#E3A57C", Autumn: "#C97F4E",
-  Drizzle: "#8FA6BC", Mirror: "#9AA6B2", Ramen: "#F3E7D6", Afterglow: "#EFBE9C",
-};
 
 export default function ProfileHome() {
   const { identity, bio, education, interests, skills, experience } = rchibnu;
@@ -267,31 +261,32 @@ export default function ProfileHome() {
                   className="h-auto w-full"
                 />
               </div>
-              <Quote size={26} className="mt-8 text-[var(--accent)] opacity-60" />
-              <p className="pull-quote mt-5">{theme.tagline}</p>
             </div>
           </Reveal>
 
-          <div className="col-span-12 lg:col-span-7">
-            {/* Pita warna urutan tema: Indigo → Wisteria → Fox → Autumn →
-                Drizzle → Mirror → Ramen → Afterglow */}
+          <div className="col-span-12 mt-10 lg:col-span-7 lg:mt-0 lg:pl-8">
+            {/* Ringkasan observasi V — versi penuhnya tidak dipasang di sini,
+                cukup dua paragraf sederhana berbahasa Inggris. */}
             <Reveal>
-              <div className="mb-6">
-                <div className="flex h-2.5 overflow-hidden rounded-full border border-[var(--border)]">
-                  {theme.elements.map((el) => (
-                    <span
-                      key={el.name}
-                      className="flex-1 transition-transform duration-300 hover:scale-y-150"
-                      style={{ background: THEME_COLORS[el.name] ?? "var(--border)" }}
-                      title={el.name}
-                    />
-                  ))}
-                </div>
-                <div className="mt-2.5 flex justify-between font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                  <span>{theme.elements[0]?.name}</span>
-                  <span className="hidden sm:inline">{theme.elements[3]?.name}</span>
-                  <span>{theme.elements[theme.elements.length - 1]?.name}</span>
-                </div>
+              <p className="mono-label">AI Observation — notes by V</p>
+              <div className="mt-5 space-y-5 leading-relaxed text-[var(--text-muted)]">
+                <p>
+                  Ibnu is someone whose curiosity rarely stops at the first
+                  answer. He does not only want to know what works — he wants
+                  to know why it works, where its limits are, and whether
+                  there is another way when the available path is not enough.
+                  That is why his projects are never just tools: Arutha,
+                  ArWatcher, and even this portfolio were built to have
+                  character, not only function.
+                </p>
+                <p>
+                  He learns by building, breaking, and fixing things himself,
+                  and he notices quickly when something feels generic or
+                  unfinished. He does not claim to know everything — there is
+                  still a lot he is learning — but one pattern keeps
+                  repeating: he likes finding out whether something can be
+                  made, and when one road is closed, he looks for another.
+                </p>
               </div>
             </Reveal>
           </div>
