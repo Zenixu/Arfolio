@@ -31,6 +31,7 @@ export { SkillGlobe3D } from "./components/SkillGlobe3D";
 export { Ouroboros } from "./components/Ouroboros";
 export { Ouroboros3D } from "./components/Ouroboros3D";
 export { ConstellationField } from "./components/Constellation";
+export { WisteriaPetals } from "./components/WisteriaPetals";
 export { SpaceCorridor } from "./components/SpaceCorridor";
 export { LearningVault } from "./components/LearningVault";
 export { GitHubHeatmap } from "./components/GitHubHeatmap";

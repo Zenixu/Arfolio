@@ -4,8 +4,8 @@ import {
   SectionHeading, Reveal, Button, Tag, ProfileCard, SocialLinks,
   SpotlightCard, Marquee, TechStack, CountUp, CertificateDeck, CrossLink,
   GitHub, Instagram, Mail, WhatsApp, Trophy, Briefcase, MapPin,
-  Parallax, TextReveal, VideoBanner, SkillGlobe3D, GitHubHeatmap,
-  MagneticButton, ConstellationField,
+  Parallax, TextReveal, SkillGlobe3D, GitHubHeatmap,
+  MagneticButton,
 } from "@arufolio/ui";
 
 export default function ProfileHome() {
@@ -31,19 +31,12 @@ export default function ProfileHome() {
 
   return (
     <>
-      {/* 12 rasi di tepi layar, di belakang konten — menyala satu-satu
-          mengikuti zona scroll. Konten dibungkus relative z-10 supaya
-          rasi benar-benar di belakang teks. */}
-      <ConstellationField />
       <div className="relative z-10">
       {/* ═══════════════════════ HERO + KARTU PROFIL ═══════════════════════ */}
       {/* Jarak atas dipisah: di HP 104px terlalu jauh (navbar 66px + padding
           84px), sedangkan di desktop justru pas. HP dapat 3vh, layar lebar
           kembali ke 8vh. */}
       <section className="relative overflow-hidden pt-[clamp(16px,3vh,32px)] pb-[clamp(40px,6vh,72px)] md:pt-[clamp(56px,8vh,96px)]">
-        {/* Latar bergerak versi Afterglow (senja hangat) — 47 KB + poster. */}
-        <VideoBanner src="/media/banner-aurora.mp4" poster="/media/banner-poster.webp" opacity={0.44} />
-
         <Parallax speed={0.14} className="pointer-events-none absolute inset-0">
           <div
             aria-hidden="true"

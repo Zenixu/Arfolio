@@ -527,13 +527,17 @@ h3, .h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 1.7vw, 1.35
 .cursor-dot--star .cursor-dot__core { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
 .cursor-dot--star .cursor-dot__glow { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .cursor-dot--star .cursor-dot__star { opacity: .88; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+.wisteria-petals {
+  position: fixed; inset: 0; z-index: 1;
+  pointer-events: none;
+}
 .cursor-tail {
   position: fixed; inset: 0; z-index: var(--z-overlay);
   pointer-events: none;
 }
 html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
 @media (hover: none), (max-width: 900px) { .cursor-dot, .cursor-tail { display: none; } }
-@media (prefers-reduced-motion: reduce) { .cursor-dot, .cursor-tail { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cursor-dot, .cursor-tail, .wisteria-petals { display: none; } }
 
 /* Aksen latar: bercak gradien yang mengapung pelan */
 .aurora {

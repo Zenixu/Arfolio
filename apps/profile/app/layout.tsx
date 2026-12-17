@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { sites, nav, websiteSchema, personSchema, socialSameAs } from "@arufolio/config";
 import {
-  Navbar, Footer, CursorDot, JsonLd,
+  Navbar, Footer, CursorDot, JsonLd, WisteriaPetals,
   GitHub, Instagram, Mail, WhatsApp, waLink,
 } from "@arufolio/ui";
 import { rchibnu } from "@arufolio/data";
@@ -115,6 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
 
         <CursorDot />
+        <WisteriaPetals />
 
         <Navbar
           brand="Rchibnu"
@@ -129,21 +130,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer
           brand="Rchibnu"
           site="profile"
-          tagline={rchibnu.theme.tagline}
+          tagline="Something that has passed, but still leaves a feeling."
+          note="Null, Anomaly Detected"
           email={rchibnu.contact.email ?? undefined}
           whatsapp={rchibnu.contact.whatsapp ?? undefined}
           columns={[
             {
-              title: "Profil",
+              title: "Profile",
               links: [
-                { label: "Tentang", href: "/about" },
-                { label: "Keahlian", href: "/skills" },
-                { label: "Sertifikat", href: "/certificates" },
-                { label: "Kontak", href: "/contact" },
+                { label: "About", href: "/about" },
+                { label: "Skills", href: "/skills" },
+                { label: "Certificates", href: "/certificates" },
+                { label: "Contact", href: "/contact" },
               ],
             },
             {
-              title: "Karya",
+              title: "Work",
               links: [
                 { label: "aruthtales.my.id", href: "https://aruthtales.my.id" },
                 { label: "The Work", href: "https://aruthtales.my.id/work" },

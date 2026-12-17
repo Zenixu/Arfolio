@@ -15,22 +15,22 @@
 
 /* ---------- Senja gelap (default) ---------- */
 :root[data-theme="dark"][data-site="profile"] {
-  --bg: #121016;
-  --bg-elevated: #1B1821;
-  --bg-sunken: #0C0A10;
-  --border: #2C2735;
-  --border-strong: #3D3648;
-  --text: #EFEAF3;
-  --text-muted: #A096AE;
-  --accent: #E3A57C;        /* senja hangat / Afterglow */
-  --accent-hover: #EFBE9C;
+  --bg: #14101D;
+  --bg-elevated: #1E1830;
+  --bg-sunken: #0E0B16;
+  --border: #342A4A;
+  --border-strong: #463A63;
+  --text: #F1EBF7;
+  --text-muted: #A99BC0;
+  --accent: #B79CE0;        /* wisteria, aksen utama tema taman */
+  --accent-hover: #CBAEF0;
   --accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);
-  --accent-2: #B79CE0;      /* wisteria */
-  --accent-ink: #121016;
+  --accent-2: #E3A57C;      /* afterglow, aksen kecil */
+  --accent-ink: #14101D;
   --wisteria: #B79CE0;
   --mirror: #9AA6B2;
   --ramen: #F3E7D6;
-  --gradient: linear-gradient(135deg, #E3A57C 0%, #B79CE0 100%);
+  --gradient: linear-gradient(135deg, #B79CE0 0%, #E3A57C 100%);
   --shadow: 0 18px 44px -20px rgba(0, 0, 0, .8);
   --shadow-lift: 0 30px 66px -24px rgba(0, 0, 0, .88);
   --grain-opacity: .04;
