@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { sites, nav, websiteSchema, personSchema, socialSameAs } from "@arufolio/config";
 import {
-  Navbar, Footer, ThemeToggle, CursorDot, JsonLd,
+  Navbar, Footer, CursorDot, JsonLd,
   GitHub, Instagram, Mail, WhatsApp, waLink,
 } from "@arufolio/ui";
 import { rchibnu } from "@arufolio/data";
@@ -49,7 +49,9 @@ export const metadata: Metadata = {
 
 // Menandai bahwa JS hidup: animasi reveal baru diaktifkan lewat kelas .js ini.
 // Tanpa JS, konten tetap terlihat penuh (tidak ada halaman kosong).
-const themeScript = `try{document.documentElement.classList.add("js");var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}`;
+// Situs ini gelap permanen (identitas Null, Anomaly Detected): tema
+// dipaksa dark dan pilihan light lama pengunjung ditimpa.
+const themeScript = `try{document.documentElement.classList.add("js");localStorage.setItem("theme","dark");document.documentElement.dataset.theme="dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
 
 const socials = [
   { label: "GitHub", href: rchibnu.contact.github ?? "#", icon: <GitHub size={16} /> },
@@ -118,7 +120,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           brand="Rchibnu"
           site="profile"
           links={nav.profile}
-          right={<ThemeToggle />}
           socials={socials}
           crossLink={{ label: "Karya: aruthtales.my.id", href: "https://aruthtales.my.id" }}
         />

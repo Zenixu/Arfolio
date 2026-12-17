@@ -14,7 +14,6 @@ export { Button } from "./components/Button";
 export { SectionHeading } from "./components/SectionHeading";
 export { Reveal } from "./components/Reveal";
 export { JsonLd } from "./components/JsonLd";
-export { ThemeToggle } from "./components/ThemeToggle";
 
 /* Navigasi & kerangka */
 export { Navbar } from "./components/Navbar";
