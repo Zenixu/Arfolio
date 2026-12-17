@@ -114,7 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Lompat ke konten
         </a>
 
-        <CursorDot />
+        <CursorDot variant="petal" />
         <WisteriaPetals />
 
         <Navbar

@@ -67,7 +67,7 @@ export function SpotlightCard({
  * enak dipandang dan tidak menutupi teks.
  * Dimatikan otomatis di perangkat sentuh & saat reduced-motion.
  * ------------------------------------------------------------------ */
-export function CursorDot() {
+export function CursorDot({ variant = "star" }: { variant?: "star" | "petal" }) {
   const ref = useRef<HTMLDivElement>(null);
   const tailRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -103,9 +103,9 @@ export function CursorDot() {
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = `rgba(232, 190, 110, ${(life * 0.55).toFixed(3)})`;
+          ctx.strokeStyle = variant === "petal" ? `rgba(183, 156, 224, ${(life * 0.5).toFixed(3)})` : `rgba(232, 190, 110, ${(life * 0.55).toFixed(3)})`;
           ctx.lineWidth = 1 + life * 5;
-          ctx.shadowColor = "rgba(217, 164, 65, 0.9)";
+          ctx.shadowColor = variant === "petal" ? "rgba(183, 156, 224, 0.9)" : "rgba(217, 164, 65, 0.9)";
           ctx.shadowBlur = 12 * life;
           ctx.stroke();
         }
@@ -134,8 +134,18 @@ export function CursorDot() {
   return (
     <>
     <canvas ref={tailRef} className="cursor-tail" aria-hidden="true" />
-    <div ref={ref} className="cursor-dot" aria-hidden="true">
+    <div ref={ref} className={`cursor-dot${variant === "petal" ? " cursor-dot--petal" : ""}`} aria-hidden="true">
       <span className="cursor-dot__glow" />
+      {variant === "petal" ? (
+      <svg className="cursor-dot__star cursor-dot__flower" viewBox="0 0 24 24" aria-hidden="true">
+        {[0, 72, 144, 216, 288].map((deg) => (
+          <path key={deg} transform={`rotate(${deg} 12 12)`}
+            d="M12 12 C9.5 8 9.8 4.2 12 1.6 C14.2 4.2 14.5 8 12 12 Z"
+            fill="rgba(203,174,240,.92)" />
+        ))}
+        <circle cx="12" cy="12" r="2.1" fill="#E3A57C" />
+      </svg>
+      ) : (
       <svg className="cursor-dot__star" viewBox="0 0 24 24" aria-hidden="true">
         <defs>
           <radialGradient id="cursor-star-grad" cx="50%" cy="50%" r="50%">
@@ -149,6 +159,7 @@ export function CursorDot() {
           fill="url(#cursor-star-grad)"
         />
       </svg>
+      )}
       <span className="cursor-dot__core" />
     </div>
     </>

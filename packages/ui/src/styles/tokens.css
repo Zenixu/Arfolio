@@ -1632,3 +1632,66 @@ a.vault-item:hover .vault-item__title { color: var(--accent); }
   .constellation__star, .constellation__shine { opacity: 1; transition: none; }
   .constellation__pulse { animation: none; }
 }
+
+/* Pohon wisteria keahlian (profil) */
+.wisteria-tree {
+  position: relative; width: 100%; height: 560px; overflow: hidden;
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: radial-gradient(70% 55% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--bg-elevated);
+}
+.wisteria-tree__canopy { position: absolute; top: 0; left: 0; width: 100%; height: 120px; }
+.wisteria-strand {
+  position: absolute; top: 54px; width: 0;
+  transform-origin: top center;
+  animation: wisteria-sway ease-in-out infinite alternate;
+}
+@keyframes wisteria-sway {
+  from { transform: rotate(-1.15deg); }
+  to { transform: rotate(1.15deg); }
+}
+.wisteria-strand:hover { animation-duration: 3.2s !important; }
+.wisteria-strand__stem {
+  position: absolute; top: 0; left: -1px; width: 2px; height: 100%;
+  background: linear-gradient(rgba(183,156,224,.55), rgba(142,111,192,.25));
+  border-radius: 2px;
+}
+.wisteria-strand__bud {
+  position: absolute; left: 0; width: 13px; height: 19px;
+  transform: translate(-50%, -50%) rotate(24deg);
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(160deg, rgba(214,196,242,.75), rgba(142,111,192,.55));
+}
+.wisteria-medal {
+  position: absolute; left: 0; transform: translate(-50%, -50%);
+  display: grid; place-items: center; border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 8px 22px -10px rgba(0,0,0,.7);
+  transition: transform 260ms var(--ease-out), border-color 260ms;
+}
+.wisteria-medal:hover { transform: translate(-50%, -50%) scale(1.14); border-color: var(--accent); z-index: 3; }
+.wisteria-medal__label {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+  font: 500 11px/1.5 var(--font-mono); color: var(--text);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border: 1px solid var(--border-strong);
+  opacity: 0; pointer-events: none; transition: opacity 200ms;
+}
+.wisteria-medal:hover .wisteria-medal__label { opacity: 1; }
+@media (max-width: 720px) {
+  .wisteria-tree { height: 590px; }
+  .wisteria-strand { transform-origin: top center; }
+  .wisteria-medal { scale: .78; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wisteria-strand { animation: none; }
+}
+/* Kursor kelopak (profil wisteria): inti lavender, mekar saat hover */
+.cursor-dot--petal .cursor-dot__core {
+  background: #CBAEF0;
+  box-shadow: 0 0 10px 2px rgba(183,156,224,.75);
+}
+.cursor-dot--petal .cursor-dot__glow {
+  background: radial-gradient(circle, rgba(183,156,224,.4), transparent 68%);
+}
