@@ -29,7 +29,7 @@ import { cn } from "../lib/cn";
  */
 
 const R = 16; // jari-jari garis tengah koridor
-const HALF_W = 2.6; // setengah lebar koridor
+const HALF_W = 3.0; // setengah lebar koridor
 const HEIGHT = 4.8;
 const CAM_H = 1.78;
 const SPACING = 0.4; // jarak sudut antar panel (rad)
@@ -332,7 +332,7 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
       scene.background = new THREE.Color(0x04060c);
       scene.fog = new THREE.Fog(0x04060c, 7, 30);
 
-      const camera = new THREE.PerspectiveCamera(62, 16 / 10, 0.1, 80);
+      const camera = new THREE.PerspectiveCamera(60, 16 / 10, 0.1, 80);
 
       scene.add(new THREE.HemisphereLight(0x8fb8dd, 0x0a0d14, 1.05));
       const camLight = new THREE.PointLight(0xffe2b0, 30, 16, 1.8);
@@ -499,7 +499,7 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
         group.lookAt(center.x, 2.02, center.z);
 
         const glow = new THREE.Mesh(
-          new THREE.PlaneGeometry(3.62, 2.32),
+          new THREE.PlaneGeometry(3.28, 2.08),
           new THREE.MeshBasicMaterial({
             color: 0x22d3ee, transparent: true, opacity: 0.14,
             blending: THREE.AdditiveBlending, depthWrite: false,
@@ -509,7 +509,7 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
         group.add(glow);
 
         const panel = new THREE.Mesh(
-          new THREE.PlaneGeometry(3.35, 2.1),
+          new THREE.PlaneGeometry(3.0, 1.88),
           new THREE.MeshBasicMaterial({
             map: makePanelTexture(THREE, p, i, projects.length),
             transparent: true,
@@ -528,7 +528,7 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
         if (!w || !h) return;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
-        camera.fov = camera.aspect < 1 ? 80 : 62;
+        camera.fov = camera.aspect < 1 ? 76 : 60;
         camera.updateProjectionMatrix();
       };
       resize();
@@ -563,6 +563,10 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
       stage.addEventListener("wheel", onWheel, { passive: false });
 
       const onPointerDown = (ev: PointerEvent) => {
+        // Tombol/tautan HUD: biarkan kliknya jalan, jangan tangkap pointer.
+        // (stopPropagation React terlambat: listener native di panggung
+        // keburu jalan dan setPointerCapture mencuri klik tombol.)
+        if ((ev.target as HTMLElement).closest("button, a")) return;
         motion.current.dragging = true;
         downX = lastX = ev.clientX;
         downY = lastY = ev.clientY;
@@ -584,6 +588,7 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
         }
       };
       const onPointerUp = (ev: PointerEvent) => {
+        if ((ev.target as HTMLElement).closest("button, a")) return;
         motion.current.dragging = false;
         const moved = Math.hypot(ev.clientX - downX, ev.clientY - downY);
         if (moved > 7 || performance.now() - downT > 450) return;
@@ -660,7 +665,7 @@ export function SpaceCorridor({ projects }: { projects: Project[] }) {
 
         const fi = m.focusIndex ?? nearestIndex(m.current);
         const camAngle = m.current + (panelAngle(fi) - m.current) * fb;
-        const camRadius = R + panelSide(fi) * 1.5 * fb;
+        const camRadius = R - panelSide(fi) * 0.55 * fb;
         const speed = Math.abs(m.target - m.current);
         const bob = Math.sin(t * 2.1) * 0.028 * clamp(speed * 6, 0.25, 1) * (1 - fb);
         const cp = polar(camAngle, camRadius, CAM_H + bob);

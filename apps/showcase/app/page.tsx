@@ -262,9 +262,9 @@ export default function HomePage() {
           </Reveal>
 
           {/* Empat unsur pembentuk nama */}
-          <Stagger className="col-span-12 grid gap-4 sm:grid-cols-2 lg:col-span-7">
+          <Stagger className="col-span-12 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:col-span-7">
             {philosophy.elements.map((el, i) => (
-              <StaggerItem key={el.element} className="h-full">
+              <StaggerItem key={el.element} className="h-full w-[82%] shrink-0 snap-center sm:w-auto">
                 <SpotlightCard className="card h-full p-6">
                   <div className="flex items-start justify-between gap-4">
                     <h3 className="h3">{el.element}</h3>
@@ -280,6 +280,9 @@ export default function HomePage() {
               </StaggerItem>
             ))}
           </Stagger>
+          <p className="col-span-12 -mt-1 font-mono text-[0.65rem] tracking-[0.14em] text-[var(--text-muted)] sm:hidden">
+            GESER UNTUK UNSUR BERIKUTNYA →
+          </p>
         </div>
       </section>
 
