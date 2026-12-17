@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { projects, lab } from "@arufolio/data";
-import { ProjectCard, SectionHeading, Stagger, StaggerItem, CountUp } from "@arufolio/ui";
+import { SectionHeading, CountUp } from "@arufolio/ui";
+import { WorkGrid } from "./WorkGrid";
 
 export const metadata: Metadata = {
   title: "Karya",
@@ -10,7 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default function WorkPage() {
-  const years = new Set(projects.map((p) => p.year));
   const techCount = new Set(projects.flatMap((p) => p.tags)).size;
 
   return (
@@ -45,19 +45,13 @@ export default function WorkPage() {
         </div>
         <div>
           <dd className="font-mono text-[clamp(1.6rem,3vw,2.2rem)] font-medium leading-none tracking-tight">
-            {Math.min(...years)}–{Math.max(...years)}
+            <CountUp to={projects.filter((p) => p.featured).length} />
           </dd>
-          <dt className="mono-label mt-2.5">Rentang</dt>
+          <dt className="mono-label mt-2.5">Unggulan</dt>
         </div>
       </div>
 
-      <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((p, i) => (
-          <StaggerItem key={p.slug} className="h-full">
-            <ProjectCard project={p} index={i} />
-          </StaggerItem>
-        ))}
-      </Stagger>
+      <WorkGrid projects={projects} />
     </section>
   );
 }
