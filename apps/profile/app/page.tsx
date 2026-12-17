@@ -56,21 +56,6 @@ export default function ProfileHome() {
         <div className="grid-12 items-start">
           {/* Kiri: sapaan */}
           <div className="col-span-12 lg:col-span-5">
-            <Reveal>
-              <p className="mono-label mb-6 inline-flex items-center gap-2">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-70" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                </span>
-                {/* Dulu di sini lokasi ("Cianjur, Jawa Barat, Indonesia"), yang
-                    lalu diulang lagi di kartu profil. Sekarang diisi hal yang
-                    TIDAK muncul di tempat lain: nama studio. Handle @RchIbnu
-                    juga dibuang dari sini karena H1 tepat di bawahnya sudah
-                    menulis "Rchibnu". */}
-                brand{" "}
-                <span className="afterglow-gradient font-medium">{identity.brand}</span>
-              </p>
-            </Reveal>
 
             <h1 className="display display--sm max-w-[26ch] text-balance">
               <TextReveal text="Rchibnu —" delay={80} />{" "}
