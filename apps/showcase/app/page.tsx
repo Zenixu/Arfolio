@@ -6,7 +6,7 @@ import {
   CountUp, SpotlightCard, TechStack, ArrowRight, Quote, Star,
   Parallax, TextReveal, ScrollSweep, AruthtaleMark,
   Code, Layers, Shield, Globe, Sparkle, ArrowUpRight, LearningVault,
-  CrossLink, Ouroboros3D, WorkStage, MagneticButton, Stagger, StaggerItem,
+  CrossLink, Ouroboros3D, SpaceCorridor, MagneticButton, Stagger, StaggerItem,
   ConstellationField,
 } from "@arufolio/ui";
 
@@ -293,10 +293,10 @@ export default function HomePage() {
           action={<Button href="/work" variant="link">Semua karya</Button>}
         />
 
-        {/* Panggung lengket: kolom kiri menempel & menampilkan tangkapan layar
-            besar yang berganti mengikuti baris yang sedang dibaca. Jadi gambar
-            yang sudah ada benar-benar hadir, bukan hanya saat hover. */}
-        <WorkStage projects={featuredProjects.slice(0, 5)} />
+        {/* Koridor antariksa: berjalan perlahan menyusuri panel hologram
+            proyek unggulan; klik panel untuk fokus, klik lagi membuka
+            detail. List view tersedia sebagai fallback. */}
+        <SpaceCorridor projects={featuredProjects} />
       </section>
 
       {/* ═══════════════════════ LAYANAN ═══════════════════════ */}
