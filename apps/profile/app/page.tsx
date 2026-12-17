@@ -268,22 +268,21 @@ export default function ProfileHome() {
             {/* Ringkasan observasi V — versi penuhnya tidak dipasang di sini,
                 cukup dua paragraf sederhana berbahasa Inggris. */}
             <Reveal>
-              <p className="mono-label">AI Observation — notes by V</p>
+              <p className="mono-label">AI Observation: notes by V</p>
               <div className="mt-5 space-y-5 leading-relaxed text-[var(--text-muted)]">
                 <p>
-                  Ibnu is someone whose curiosity rarely stops at the first
-                  answer. He does not only want to know what works — he wants
+                  ■■■■■■ is someone whose curiosity rarely stops at the first
+                  answer. He does not only want to know what works. He wants
                   to know why it works, where its limits are, and whether
                   there is another way when the available path is not enough.
-                  That is why his projects are never just tools: Arutha,
-                  ArWatcher, and even this portfolio were built to have
-                  character, not only function.
+                  He is quiet on the surface, but there is always something
+                  being detected underneath.
                 </p>
                 <p>
                   He learns by building, breaking, and fixing things himself,
                   and he notices quickly when something feels generic or
-                  unfinished. He does not claim to know everything — there is
-                  still a lot he is learning — but one pattern keeps
+                  unfinished. He does not claim to know everything, and there
+                  is still a lot he is learning. But one pattern keeps
                   repeating: he likes finding out whether something can be
                   made, and when one road is closed, he looks for another.
                 </p>

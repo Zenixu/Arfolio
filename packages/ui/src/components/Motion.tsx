@@ -69,14 +69,48 @@ export function SpotlightCard({
  * ------------------------------------------------------------------ */
 export function CursorDot() {
   const ref = useRef<HTMLDivElement>(null);
+  const tailRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return;
+    const canvas = tailRef.current;
+    if (!el || !canvas) return;
+    if (window.matchMedia("(hover: none), (max-width: 900px), (prefers-reduced-motion: reduce)").matches) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    document.documentElement.classList.add("has-custom-cursor");
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
     let x = window.innerWidth / 2, y = window.innerHeight / 2, cx = x, cy = y, raf = 0;
+    const trail: { x: number; y: number; t: number }[] = [];
     const loop = () => {
-      cx += (x - cx) * 0.18; cy += (y - cy) * 0.18;
+      cx += (x - cx) * 0.35; cy += (y - cy) * 0.35;
       el.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      const now = performance.now();
+      trail.push({ x: cx, y: cy, t: now });
+      while (trail.length && now - trail[0].t > 420) trail.shift();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (trail.length > 1) {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let i = 1; i < trail.length; i++) {
+          const a = trail[i - 1], b = trail[i];
+          const life = 1 - (now - b.t) / 420;
+          if (life <= 0) continue;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(232, 190, 110, ${(life * 0.55).toFixed(3)})`;
+          ctx.lineWidth = 1 + life * 5;
+          ctx.shadowColor = "rgba(217, 164, 65, 0.9)";
+          ctx.shadowBlur = 12 * life;
+          ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+      }
       raf = requestAnimationFrame(loop);
     };
     const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; };
@@ -92,10 +126,14 @@ export function CursorDot() {
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerover", over);
+      window.removeEventListener("resize", resize);
+      document.documentElement.classList.remove("has-custom-cursor");
       cancelAnimationFrame(raf);
     };
   }, []);
   return (
+    <>
+    <canvas ref={tailRef} className="cursor-tail" aria-hidden="true" />
     <div ref={ref} className="cursor-dot" aria-hidden="true">
       <span className="cursor-dot__glow" />
       <svg className="cursor-dot__star" viewBox="0 0 24 24" aria-hidden="true">
@@ -113,6 +151,7 @@ export function CursorDot() {
       </svg>
       <span className="cursor-dot__core" />
     </div>
+    </>
   );
 }
 
