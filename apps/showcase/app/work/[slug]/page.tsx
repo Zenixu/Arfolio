@@ -22,8 +22,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     alternates: { canonical: `/work/${p.slug}` },
     openGraph: {
       type: "article", url, title: `${p.title} — Aruthtale`, description: p.summary,
+      images: p.thumbnail ? [{ url: p.thumbnail, alt: `Tangkapan layar ${p.title}` }] : undefined,
     },
-    twitter: { card: "summary_large_image", title: p.title, description: p.summary },
+    twitter: {
+      card: "summary_large_image", title: p.title, description: p.summary,
+      images: p.thumbnail ? [p.thumbnail] : undefined,
+    },
   };
 }
 
@@ -61,7 +65,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         <JsonLd key={i} data={s} />
       ))}
       {/* ── Kepala ── */}
-      <header className="relative overflow-hidden border-b border-[var(--border)] pt-[clamp(48px,9vh,104px)] pb-[clamp(40px,6vh,72px)]">
+      <header className="relative overflow-hidden border-b border-[var(--border)] pt-[clamp(28px,4.5vh,56px)] pb-[clamp(32px,5vh,56px)]">
         <div
           aria-hidden="true"
           className="aurora -left-20 top-0 h-[360px] w-[360px] rounded-full"
@@ -79,6 +83,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <span className="mono-label">{p.year}</span>
               <span className="h-3 w-px bg-[var(--border-strong)]" aria-hidden="true" />
               <span className="index-num">#{String(idx + 1).padStart(2, "0")}</span>
+              {p.featured && (
+                <span className="rounded-full bg-[var(--accent)] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[var(--bg)]">
+                  UNGGULAN
+                </span>
+              )}
             </div>
           </Reveal>
 
@@ -121,7 +130,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </Reveal>
 
         {/* Metadata */}
-        <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-7 border-y border-[var(--border)] py-9 sm:grid-cols-4">
+        <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-[var(--border)] py-6 sm:grid-cols-4">
           <div>
             <dt className="mono-label">Peran</dt>
             <dd className="mt-2 text-sm">{p.role}</dd>
@@ -209,14 +218,47 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </aside>
       </section>
 
+      {/* ── Galeri ── */}
+      {p.gallery.length > 0 && (
+        <section className="container pb-[clamp(56px,9vh,110px)]">
+          <SectionHeading index="02" eyebrow="Galeri" title="Tampilan lain" className="mb-8" />
+          <div className={p.gallery.length > 1 ? "grid gap-6 sm:grid-cols-2" : ""}>
+            {p.gallery.map((src, i) => (
+              <Reveal key={src} variant="scale" delay={i * 80}>
+                <div className="card brackets overflow-hidden">
+                  <div className="aspect-[16/10] w-full bg-[var(--bg-sunken)]">
+                    <Thumb
+                      src={src}
+                      alt={`Galeri ${p.title} ${i + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ── Proyek berikutnya ── */}
       <section className="container border-t border-[var(--border)] py-12">
-        <a href={`/work/${next.slug}`} className="group flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="mono-label">Proyek berikutnya</p>
-            <p className="h2 mt-2 transition-colors duration-200 group-hover:text-[var(--accent)]">
-              {next.title}
-            </p>
+        <a href={`/work/${next.slug}`} className="group flex flex-wrap items-center justify-between gap-5">
+          <div className="flex min-w-0 items-center gap-5">
+            {next.thumbnail && (
+              <span className="hidden w-36 shrink-0 overflow-hidden rounded-xl border border-[var(--border)] sm:block">
+                <Thumb
+                  src={next.thumbnail}
+                  alt={`Tangkapan layar ${next.title}`}
+                  className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.045]"
+                />
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="mono-label">Proyek berikutnya · {next.category} · {next.year}</p>
+              <p className="h2 mt-2 truncate transition-colors duration-200 group-hover:text-[var(--accent)]">
+                {next.title}
+              </p>
+            </div>
           </div>
           <span className="grid h-12 w-12 place-items-center rounded-full border border-[var(--border)] text-[var(--text-muted)] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]">
             <ArrowUpRight size={18} />
